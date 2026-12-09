@@ -1,27 +1,64 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Register · Teduh')}"></head>
-<body>
-<div class="bg-atmosphere"></div>
-<div class="auth-shell">
-  <div class="auth-panel">
-    <a class="brand" th:href="@{/}"><span class="brand-mark"></span> Teduh</a>
-    <h1>Open your clinic workspace</h1>
-    <p class="sub">Optional account. Use the demo if you only want a quick look.</p>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <form class="form-stack" th:action="@{/register}" method="post">
-      <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" th:value="${fullName}" required maxlength="120" autocomplete="name"/></div>
-      <div class="field"><label for="companyName">Clinic / hospital name</label><input id="companyName" name="companyName" th:value="${companyName}" maxlength="120" placeholder="Klinik Teduh Kajang" autocomplete="organization"/></div>
-      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" th:value="${email}" required maxlength="120" autocomplete="email"/></div>
-      <div class="field"><label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password"/></div>
-      <button class="btn btn-primary" type="submit">Register</button>
-    </form>
-    <div class="auth-foot">
-      Already registered? <a th:href="@{/login}">Login</a> ·
-      <a th:href="@{/demo}">Try Demo instead</a>
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Register · Teduh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
+  <link rel="stylesheet" th:href="@{/css/landing.css}"/>
+</head>
+<body class="tp">
+<div class="tp-auth">
+
+  <!-- Signboard side: what the new clinic gets on day one -->
+  <aside class="tp-auth-board" aria-label="What your clinic gets">
+    <a class="tp-brand" th:href="@{/}" aria-label="Teduh home"><span class="tp-mark" aria-hidden="true"></span>Teduh</a>
+    <div class="tp-auth-mid">
+      <h2>Buka klinik anda.<span>Open your clinic's board in a minute.</span></h2>
+      <ol class="tp-auth-list">
+        <li><span class="tp-no">01</span><div><b>An empty clinic of your own</b><span>Your patients and bills are only visible to your account.</span></div></li>
+        <li><span class="tp-no">02</span><div><b>Add doctors and rooms</b><span>Then book the first visit from the Appointments page.</span></div></li>
+        <li><span class="tp-no">03</span><div><b>Run the counter</b><span>Check in, prescribe, bill and print, all from one record.</span></div></li>
+        <li><span class="tp-no">04</span><div><b>Start on Solo Clinic, RM 0</b><span>Move up to Practice when you add a cashier or rooms.</span></div></li>
+      </ol>
     </div>
-  </div>
+    <p class="tp-auth-foot">Only want to look? <a class="tp-link" th:href="@{/demo}">Open the demo clinic</a></p>
+  </aside>
+
+  <!-- Form side -->
+  <main class="tp-auth-form">
+    <div class="tp-form-card">
+      <a class="tp-back" th:href="@{/}">Back to the home page</a>
+      <h1>Register your clinic</h1>
+      <p>Four fields, then you sign in to an empty workspace.</p>
+      <div th:if="${error}" class="tp-alert tp-alert-error" role="alert" th:text="${error}"></div>
+      <div th:if="${message}" class="tp-alert tp-alert-ok" role="status" th:text="${message}"></div>
+      <form class="tp-form" th:action="@{/register}" method="post">
+        <div class="tp-field">
+          <label for="fullName">Your name</label>
+          <input id="fullName" name="fullName" th:value="${fullName}" required maxlength="120" autocomplete="name" placeholder="Your name"/>
+        </div>
+        <div class="tp-field">
+          <label for="companyName">Clinic or hospital name</label>
+          <input id="companyName" name="companyName" th:value="${companyName}" maxlength="120" autocomplete="organization" placeholder="Klinik ..."/>
+        </div>
+        <div class="tp-field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" th:value="${email}" required maxlength="120" autocomplete="email" placeholder="you@clinic.com"/>
+        </div>
+        <div class="tp-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password" aria-describedby="pwHint"/>
+          <small id="pwHint">At least 8 characters.</small>
+        </div>
+        <button class="tp-btn tp-btn-main" type="submit">Create my clinic</button>
+      </form>
+      <p class="tp-switch">Already registered? <a class="tp-link" th:href="@{/login}">Log in</a></p>
+    </div>
+  </main>
 </div>
 </body>
 </html>

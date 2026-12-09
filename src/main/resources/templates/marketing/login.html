@@ -1,25 +1,84 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Login · Teduh')}"></head>
-<body>
-<div class="bg-atmosphere"></div>
-<div class="auth-shell">
-  <div class="auth-panel">
-    <a class="brand" th:href="@{/}"><span class="brand-mark"></span> Teduh</a>
-    <h1>Welcome back</h1>
-    <p class="sub">Sign in when you’re ready, or explore the demo first.</p>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <form class="form-stack" th:action="@{/login}" method="post">
-      <div class="field"><label for="username">Email</label><input id="username" name="username" type="email" required placeholder="you@clinic.com"/></div>
-      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required/></div>
-      <button class="btn btn-primary" type="submit">Login</button>
-    </form>
-    <div class="auth-foot">
-      New clinic? <a th:href="@{/register}">Register</a> ·
-      Just browsing? <a th:href="@{/demo}">Try Demo</a>
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Login · Teduh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
+  <link rel="stylesheet" th:href="@{/css/landing.css}"/>
+</head>
+<body class="tp">
+<div class="tp-auth">
+
+  <!-- Signboard side: what waits behind the login -->
+  <aside class="tp-auth-board" aria-label="About Teduh">
+    <a class="tp-brand" th:href="@{/}" aria-label="Teduh home"><span class="tp-mark" aria-hidden="true"></span>Teduh</a>
+    <div class="tp-auth-mid">
+      <h2>Selamat kembali.<span>Welcome back to the clinic's board.</span></h2>
+      <div class="tp-panel">
+        <p class="tp-panel-title">Giliran pagi ini <span>This morning's queue</span></p>
+        <ol class="tp-q">
+          <li><time>09:30</time><span class="tp-q-who"><b>Siti Aminah binti Osman</b><small>Semakan susulan · Dr. Ahmad Faizal</small></span><span class="tp-pill tp-pill-in">Checked in</span></li>
+          <li><time>10:15</time><span class="tp-q-who"><b>Tan Wei Ming</b><small>Tekanan darah · Dr. Ahmad Faizal</small></span><span class="tp-pill tp-pill-in">Checked in</span></li>
+          <li><time>11:00</time><span class="tp-q-who"><b>Nur Qalesya binti Hafiz</b><small>Demam kanak-kanak · Dr. Nur Aisyah Kamal</small></span><span class="tp-pill">Scheduled</span></li>
+        </ol>
+      </div>
+      <div class="tp-auth-pair">
+        <div class="tp-panel">
+          <p class="tp-panel-title">Bilik <span>Rooms</span></p>
+          <p class="tp-owed"><b>3 of 4</b> free right now</p>
+          <div class="tp-meter tp-meter-split" aria-hidden="true"><i style="--w:74%"></i><i class="tp-m-busy" style="--w:25%"></i></div>
+        </div>
+        <div class="tp-panel">
+          <p class="tp-panel-title">Kaunter <span>Counter</span></p>
+          <p class="tp-owed"><b>RM 195.00</b> still owed</p>
+          <div class="tp-meter" aria-hidden="true"><i style="--w:29%"></i></div>
+        </div>
+      </div>
     </div>
-  </div>
+    <p class="tp-auth-foot">Sample from Klinik Teduh Kajang, the demo clinic.</p>
+  </aside>
+
+  <!-- Form side -->
+  <main class="tp-auth-form">
+    <div class="tp-form-card">
+      <a class="tp-back" th:href="@{/}">Back to the home page</a>
+      <h1>Log in to your clinic</h1>
+      <p>Use the email and password you registered with.</p>
+      <div th:if="${error}" class="tp-alert tp-alert-error" role="alert" th:text="${error}"></div>
+      <div th:if="${message}" class="tp-alert tp-alert-ok" role="status" th:text="${message}"></div>
+      <form class="tp-form" th:action="@{/login}" method="post">
+        <div class="tp-field">
+          <label for="username">Email</label>
+          <input id="username" name="username" type="email" required autocomplete="username" placeholder="you@clinic.com"/>
+        </div>
+        <div class="tp-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password"/>
+        </div>
+        <button class="tp-btn tp-btn-main" type="submit">Log in</button>
+      </form>
+      <p class="tp-or">or look around first</p>
+      <div class="tp-demo-box">
+        <p>Demo clinic: <b th:text="${@environment.getProperty('fluxa.demo.email')}">demo@teduh.test</b> / <b th:text="${@environment.getProperty('fluxa.demo.password')}">demo1234</b></p>
+        <button type="button" class="tp-btn tp-btn-line" id="fillDemo"
+                th:data-email="${@environment.getProperty('fluxa.demo.email')}"
+                th:data-password="${@environment.getProperty('fluxa.demo.password')}">Fill in demo login</button>
+      </div>
+      <p class="tp-switch">New clinic? <a class="tp-link" th:href="@{/register}">Register your clinic</a></p>
+    </div>
+  </main>
 </div>
+<script>
+  // Puts the shared demo account into the form so the visitor only presses Log in.
+  document.getElementById('fillDemo').addEventListener('click', function () {
+    document.getElementById('username').value = this.dataset.email;
+    document.getElementById('password').value = this.dataset.password;
+    document.querySelector('.tp-form .tp-btn-main').focus();
+  });
+</script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+# Fly.io settings for the live Teduh site (Singapore, closest to Malaysia).
+app = "teduh-klinik"
+primary_region = "sin"
+
+[build]
+
+[env]
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "40s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/"
+
+# Keeps registered clinics and the H2 database across restarts and deploys.
+[mounts]
+  source = "teduh_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

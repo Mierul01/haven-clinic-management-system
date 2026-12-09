@@ -70,6 +70,10 @@ public class MarketingController {
             return "redirect:/login";
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            // Keep what was typed (never the password) so the form doesn't start over.
+            redirectAttributes.addFlashAttribute("fullName", fullName);
+            redirectAttributes.addFlashAttribute("email", email);
+            redirectAttributes.addFlashAttribute("companyName", companyName);
             return "redirect:/register";
         }
     }
@@ -81,6 +85,8 @@ public class MarketingController {
         var context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
+        // New session id on sign-in, so an old session id can't be reused (session fixation).
+        if (request.getSession(false) != null) request.changeSessionId();
         request.getSession(true).setAttribute(
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                 context

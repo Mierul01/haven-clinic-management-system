@@ -11,10 +11,10 @@
     <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
     <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
     <form class="form-stack" th:action="@{/register}" method="post">
-      <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" required/></div>
-      <div class="field"><label for="companyName">Clinic / hospital name</label><input id="companyName" name="companyName" placeholder="Klinik Teduh Kajang"/></div>
-      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required/></div>
-      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="6" required/></div>
+      <div class="field"><label for="fullName">Your name</label><input id="fullName" name="fullName" th:value="${fullName}" required maxlength="120" autocomplete="name"/></div>
+      <div class="field"><label for="companyName">Clinic / hospital name</label><input id="companyName" name="companyName" th:value="${companyName}" maxlength="120" placeholder="Klinik Teduh Kajang" autocomplete="organization"/></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" th:value="${email}" required maxlength="120" autocomplete="email"/></div>
+      <div class="field"><label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password"/></div>
       <button class="btn btn-primary" type="submit">Register</button>
     </form>
     <div class="auth-foot">

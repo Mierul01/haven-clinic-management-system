@@ -1,210 +1,155 @@
-# Teduh Clinic Management System
+# Teduh: clinic management for Malaysian klinik
 
-**Teduh** is a clinic and hospital management SaaS built with **Java** and **Spring Boot**.
+Teduh runs a small clinic's whole day in one place: the front desk checks patients in, the doctor writes the prescription, the cashier prints the bill, and the owner sees what is still owed and which stock runs out next.
 
-It gives a small clinic one workspace for the work that happens every day: patients, appointments, doctors, prescriptions, billing, rooms, inventory, and reports. Visitors can browse a public website, try a one-click demo, or register their own clinic account.
+It is built with **Java 17, Spring Boot 3.3, Spring Security and Thymeleaf**. The demo clinic, **Klinik Teduh Kajang**, is fictional and comes with sample patients, doctors, rooms and bills in **RM**.
 
-Local URL after you start the app: [http://localhost:8088](http://localhost:8088)
-
----
-
-## Dashboard preview
-
-This is the clinic workspace after login. The layout is built around a calm forest-green palette, a slim icon rail, and rounded cards so staff can see today’s work at a glance.
-
-![Teduh clinic dashboard](docs/dashboard.png)
-
-**How to read this screen**
-
-| Area | What it does |
-|------|----------------|
-| **Left icon rail** | Quick jump to Dashboard, Patients, Appointments, Doctors, Prescriptions, Billing, Rooms, Inventory, Reports, Profile, and Sign out |
-| **Top bar** | Teduh logo, main links (Dashboard, Patients, Appointments, Billing, Doctors, Inventory, Reports), and the signed-in user avatar |
-| **Welcome header** | Greets the doctor and names the clinic. **Book appointment** is the primary action |
-| **Today’s appointments card** | Large green card with today’s visit count and shortcuts to the schedule and patient list |
-| **Care pulse** | Bar chart of **Scheduled**, **Checked in**, and **Completed** visits |
-| **Stat cards** | Patients, available rooms, outstanding billing, and visits today |
-| **Recent appointments** | Latest visits with patient, doctor, time, and status badges |
-| **Recent patients** | Newest people under care, with age and status |
-
-The screenshot above is the live demo: **Klinik Teduh Kajang**, Malaysian patient and doctor names, and billing in **RM**.
+![Teduh landing page](docs/screenshots/landing.png)
 
 ---
 
-## Why this system exists
+## Try it
 
-Front-desk and clinical staff usually juggle paper lists, WhatsApp chats, and separate spreadsheets. Teduh puts those pieces in one product:
+```powershell
+mvn spring-boot:run
+```
 
-1. **Public site** — explain the product, show pricing, and let people try it.
-2. **Secure workspace** — each clinic account only sees its own patients, bills, rooms, and stock.
-3. **Day-to-day operations** — book a visit, check a patient in, write a prescription, raise a bill, free a room, restock supplies.
+Open **http://localhost:8088** and press **Open the demo clinic**. No sign-up or password is needed.
 
-It is meant as a complete starter you can demo, host, or customize for a real clinic.
+To log in with the form instead, the shared demo account is `demo@teduh.test` / `demo1234`. A new clinic registered from **/register** starts empty and only sees its own records.
 
 ---
 
-## How the product is organized
+## The public pages
 
-### 1. Public website (no login)
+The landing page is styled like a clinic signboard: cream paper, a deep-green board, Malay labels first with English beside them, and one marigold button for the main action. The first screen shows the demo clinic's real queue, rooms, money owed and stock, and fits inside one screen on a computer.
 
-Anyone can open the marketing site first.
+| Log in | Register |
+|---|---|
+| ![Login page](docs/screenshots/login.png) | ![Register page](docs/screenshots/register.png) |
 
-| Page | Purpose |
-|------|---------|
-| **Landing** | Brand intro, Try Demo / Register / Login, features, and pricing |
-| **Features** | Longer product explanation |
-| **Pricing** | Solo, Practice, and Hospital Wing plans |
-| **Login** | Sign in to an existing clinic |
-| **Register** | Create a new clinic account |
-| **Try Demo** | Instant workspace — no signup |
+- Login and register fit in one screen on computers and phones, with no scrolling.
+- The password field has an eye button to show or hide what you typed.
+- The login page links to the demo clinic instead of showing a shared password.
 
-### 2. Clinic workspace (after login or demo)
+<p align="center"><img src="docs/screenshots/login-phone.png" alt="Login page on a phone" width="300"/></p>
 
-Every clinic gets its own data. Every list is paged (10 per page) with search and filters, every record can be edited, and removing anything asks first.
+---
 
-#### Dashboard
+## The clinic workspace
+
+### Dashboard
+
 Today's queue with one-tap **Check in** and **Complete**, visits this week, rooms right now, items running low, newest patients and latest bills.
 
-#### Patients
-People under care: name, age, gender, phone, blood type and allergies. Open a name for the patient page: facts, money still owed, past visits, prescriptions and bills, with buttons to book a visit, write a prescription or create a bill. A patient with records is kept (set them to Inactive instead).
+![Dashboard](docs/screenshots/dashboard.png)
 
-#### Appointments
-Today / Upcoming / Past / All tabs. Status moves through **Scheduled, Checked in, Completed** or **Cancelled** straight from the list. A doctor can't be double-booked at the same date and time, and completing a visit updates the patient's last visit.
+### Patient page
 
-#### Doctors
-Care team roster with specialty, phone and email. Mark **Active** or **On Leave**.
+Open any patient for their details, money still owed, past visits, prescriptions and bills, with buttons to book a visit, write a prescription or create a bill.
 
-#### Prescriptions
-Medication linked to a patient and doctor, with a printable prescription slip.
+![Patient page](docs/screenshots/patient.png)
 
-#### Billing
-Bills numbered for you (`BILL-0001`, ...); numbers never repeat, even after a delete. Status **Pending**, **Paid** or **Overdue** from the list, and a printable bill.
+### Appointments and billing
 
-#### Rooms
-Consultation, Ward, ICU and Lab rooms with capacity and **Available / Occupied / Maintenance**, filterable by type and status.
+| Appointments | Billing |
+|---|---|
+| ![Appointments](docs/screenshots/appointments.png) | ![Billing](docs/screenshots/billing.png) |
 
-#### Inventory
-Stock with a reorder level. Restock or record use from the list (stock never goes below zero); low items show in the sidebar badge and on the dashboard.
+- **Appointments:** Today / Upcoming / Past / All tabs. Status moves from **Scheduled** to **Checked in** to **Completed** (or **Cancelled**) straight from the list. A doctor can't be booked twice for the same time.
+- **Billing:** bills are numbered for you (`BILL-0001`, ...) and numbers never repeat, even after a delete. Mark **Pending**, **Paid** or **Overdue** from the list and print the bill.
 
-#### Reports
-Money collected per month (6 months), visits per day (14 days), visits by status and room use. Printable.
+### Reports
 
-#### Profile
-Open from the avatar. Edit your name and clinic name, change your password (needs the current one, at least 8 characters; the shared demo keeps its password), then sign out with a confirmation dialog.
+Money collected per month, visits per day, visits by status and room use. Printable.
 
----
+![Reports](docs/screenshots/reports.png)
 
-## Authentication
+### Everything else
 
-| Method | What happens |
-|--------|----------------|
-| **Try Demo** | One click into the seeded demo clinic |
-| **Register** | Creates a new clinic account, then you sign in |
-| **Login** | Email + password, session-based |
-| **Sign out** | Confirm with SweetAlert, then the session ends |
+| Module | What it does |
+|---|---|
+| **Doctors** | Care team with specialty, phone and email. Mark **Active** or **On Leave**. |
+| **Prescriptions** | Medicine linked to a patient and doctor, with a printable slip. |
+| **Rooms** | Consultation, ward, ICU and lab rooms with capacity and **Available / Occupied / Maintenance**. |
+| **Inventory** | Stock with a reorder level. Restock or record use from the list; stock never goes below zero, and low items show on the dashboard. |
+| **Profile** | Change your name, clinic name and password (the shared demo keeps its password). |
 
-### Demo account
+Every list is paged (10 per page) with search and filters, every record can be edited, and a patient with records is set to Inactive instead of deleted.
 
-- **Email:** `demo@teduh.test`
-- **Password:** `demo1234`
-- Or click **Try Demo** on the landing page
+### Pop-ups and loading
 
-Demo data is a Malaysian clinic (**Klinik Teduh Kajang**) with Malay, Chinese Malaysian, and Indian Malaysian sample patients and doctors. Billing uses **RM**.
+Sign-out and delete questions open over a blurred page with the Teduh sun mark. Pages that take longer than a quarter of a second show a small Teduh loading card ("Saving", "Signing out", ...). Both switch off their motion when the computer asks for reduced motion.
 
-### Demo people
-
-| Role | Name |
-|------|------|
-| Clinic owner | Ahmad Faizal |
-| Doctors | Dr. Ahmad Faizal, Dr. Nur Aisyah Kamal, Dr. Kavitha Rajendran |
-| Patients | Siti Aminah binti Osman, Tan Wei Ming, Nur Qalesya binti Hafiz, Rajan a/l Muthusamy |
+![Sign-out dialog](docs/screenshots/sign-out.png)
 
 ---
 
 ## Tech stack
 
 | Layer | Technology |
-|-------|------------|
+|---|---|
 | Language | Java 17 |
 | Framework | Spring Boot 3.3 |
-| Security | Spring Security (form login + session) |
-| UI | Thymeleaf templates + custom CSS (`haven.css`, `landing.css`) |
-| Database | H2 file database (`./data/haven`). The web H2 console is switched off because it gives full database access |
-| ORM | Spring Data JPA / Hibernate |
+| Security | Spring Security, form login with sessions and CSRF protection |
+| Pages | Thymeleaf templates with plain CSS and a little JavaScript |
+| Database | H2 file database in `./data/haven` (the web H2 console is off) |
+| Data access | Spring Data JPA / Hibernate |
 | Build | Maven |
 
-Each logged-in user owns their clinic records. The seeder only fills the demo account so a new registration starts empty.
+The demo seeder only fills the demo account, so every new registration starts with an empty clinic.
 
 ---
 
-## How to run
+## Running it
 
-### Requirements
+**Needs:** JDK 17 or newer and Maven 3.9 or newer.
 
-- JDK 17+
-- Maven 3.9+ (or the bundled Maven under `.tools/` if present)
-
-### Start
-
-```bash
+```powershell
 mvn spring-boot:run
 ```
 
-Windows, using bundled Maven:
+The app listens on **port 8088**. To use another port:
 
-```bash
-.\.tools\maven\apache-maven-3.9.16\bin\mvn.cmd spring-boot:run
+```powershell
+mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8090"
 ```
 
-Open **http://localhost:8088**
-
-The app listens on **port 8088** (not 8080).
-
-### Useful paths
-
-| Path | Description |
-|------|-------------|
+| Path | Page |
+|---|---|
 | `/` | Landing page |
-| `/demo` | Enter demo workspace |
-| `/login` | Login |
-| `/register` | Register |
-| `/app` | Dashboard (after auth) |
+| `/demo` | Opens the demo clinic |
+| `/login` | Log in |
+| `/register` | Register a clinic |
+| `/app` | Dashboard (after signing in) |
 
 ---
 
-## Project structure
+## Project layout
 
 ```
 src/main/java/com/fluxa/
-  config/          # Demo data seeder
-  model/           # Patient, Doctor, Appointment, Bill, Room, etc.
-  repository/      # JPA repositories
-  security/        # Spring Security + user details
-  service/         # Clinic workspace logic
-  web/             # Marketing + app controllers
+  config/        demo data seeder
+  model/         Patient, Doctor, Appointment, Bill, Room, ...
+  repository/    JPA repositories
+  security/      Spring Security and user details
+  service/       clinic workspace logic
+  web/           public pages and workspace controllers
 
 src/main/resources/
-  static/css/      # Teduh UI styles
-  templates/       # Landing + workspace pages
-  application.properties
+  static/css/    haven.css and app.css (workspace), landing.css (public pages),
+                 teduh-ui.css (pop-ups and loading)
+  static/js/     teduh-ui.js (pop-ups and loading)
+  templates/     public pages, workspace pages and print slips
 
-docs/
-  dashboard.png    # README screenshot
+docs/screenshots/  the pictures in this README
 ```
 
 ---
 
-## Selling / customizing
+## Changing it for a real clinic
 
-Teduh is structured so you can:
-
-1. Rebrand colors and fonts in `src/main/resources/static/css/haven.css`
-2. Host on a VPS, Railway, Render, or similar
-3. Point website CTAs to `/demo`, `/register`, or pricing
-4. Later swap H2 for PostgreSQL and add real payment (Stripe) on the pricing plans
-
----
-
-## License / ownership
-
-Built as a portfolio and sellable SaaS starter for clinic and hospital operations.
+1. Colours and fonts: `static/css/haven.css` for the workspace, `static/css/landing.css` for the public pages.
+2. Clinic name and demo data: the seeder in `config/`.
+3. Hosting: any server that runs Java 17 (a VPS, Railway, Render and similar).
+4. For real use, swap H2 for PostgreSQL and connect a payment provider to the plans.

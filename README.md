@@ -1,6 +1,6 @@
-# Haven Clinic Management System
+# Teduh Clinic Management System
 
-**Haven** is a clinic and hospital management SaaS built with **Java** and **Spring Boot**.
+**Teduh** is a clinic and hospital management SaaS built with **Java** and **Spring Boot**.
 
 It gives a small clinic one workspace for the work that happens every day: patients, appointments, doctors, prescriptions, billing, rooms, inventory, and reports. Visitors can browse a public website, try a one-click demo, or register their own clinic account.
 
@@ -12,14 +12,14 @@ Local URL after you start the app: [http://localhost:8088](http://localhost:8088
 
 This is the clinic workspace after login. The layout is built around a calm forest-green palette, a slim icon rail, and rounded cards so staff can see today’s work at a glance.
 
-![Haven Clinic dashboard](docs/dashboard.png)
+![Teduh clinic dashboard](docs/dashboard.png)
 
 **How to read this screen**
 
 | Area | What it does |
 |------|----------------|
 | **Left icon rail** | Quick jump to Dashboard, Patients, Appointments, Doctors, Prescriptions, Billing, Rooms, Inventory, Reports, Profile, and Sign out |
-| **Top bar** | Haven logo, main links (Dashboard, Patients, Appointments, Billing, Reports), and the signed-in user avatar |
+| **Top bar** | Teduh logo, main links (Dashboard, Patients, Appointments, Billing, Reports), and the signed-in user avatar |
 | **Welcome header** | Greets the doctor and names the clinic. **Book appointment** is the primary action |
 | **Today’s appointments card** | Large green card with today’s visit count and shortcuts to the schedule and patient list |
 | **Care pulse** | Bar chart of **Scheduled**, **Checked in**, and **Completed** visits |
@@ -27,13 +27,13 @@ This is the clinic workspace after login. The layout is built around a calm fore
 | **Recent appointments** | Latest visits with patient, doctor, time, and status badges |
 | **Recent patients** | Newest people under care, with age and status |
 
-The screenshot above is the live demo: **Klinik Haven Kajang**, Malaysian patient and doctor names, and billing in **RM**.
+The screenshot above is the live demo: **Klinik Teduh Kajang**, Malaysian patient and doctor names, and billing in **RM**.
 
 ---
 
 ## Why this system exists
 
-Front-desk and clinical staff usually juggle paper lists, WhatsApp chats, and separate spreadsheets. Haven puts those pieces in one product:
+Front-desk and clinical staff usually juggle paper lists, WhatsApp chats, and separate spreadsheets. Teduh puts those pieces in one product:
 
 1. **Public site** — explain the product, show pricing, and let people try it.
 2. **Secure workspace** — each clinic account only sees its own patients, bills, rooms, and stock.
@@ -105,11 +105,11 @@ Open from the avatar (not a main menu item). Edit your name and clinic name, the
 
 ### Demo account
 
-- **Email:** `demo@haven.clinic`
+- **Email:** `demo@teduh.test`
 - **Password:** `demo1234`
 - Or click **Try Demo** on the landing page
 
-Demo data is a Malaysian clinic (**Klinik Haven Kajang**) with Malay, Chinese Malaysian, and Indian Malaysian sample patients and doctors. Billing uses **RM**.
+Demo data is a Malaysian clinic (**Klinik Teduh Kajang**) with Malay, Chinese Malaysian, and Indian Malaysian sample patients and doctors. Billing uses **RM**.
 
 ### Demo people
 
@@ -128,7 +128,7 @@ Demo data is a Malaysian clinic (**Klinik Haven Kajang**) with Malay, Chinese Ma
 | Language | Java 17 |
 | Framework | Spring Boot 3.3 |
 | Security | Spring Security (form login + session) |
-| UI | Thymeleaf templates + custom CSS (`haven.css`) |
+| UI | Thymeleaf templates + custom CSS (`haven.css`, `landing.css`) |
 | Database | H2 file database (`./data/haven`) |
 | ORM | Spring Data JPA / Hibernate |
 | Build | Maven |
@@ -185,7 +185,7 @@ src/main/java/com/fluxa/
   web/             # Marketing + app controllers
 
 src/main/resources/
-  static/css/      # Haven UI styles
+  static/css/      # Teduh UI styles
   templates/       # Landing + workspace pages
   application.properties
 
@@ -197,7 +197,7 @@ docs/
 
 ## Selling / customizing
 
-Haven is structured so you can:
+Teduh is structured so you can:
 
 1. Rebrand colors and fonts in `src/main/resources/static/css/haven.css`
 2. Host on a VPS, Railway, Render, or similar

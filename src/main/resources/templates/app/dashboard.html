@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Dashboard — Haven')}"></head>
+<head th:replace="~{fragments :: head('Dashboard · Teduh')}"></head>
 <body>
 <div class="bg-atmosphere"></div>
 <div class="app-shell">
@@ -23,7 +23,7 @@
           <div>
             <p class="eyebrow">Today’s appointments</p>
             <h2 th:text="${todayAppointments}">0</h2>
-            <p>Keep the waiting room calm — check in arrivals and free occupied rooms.</p>
+            <p>Keep the waiting room calm: check in arrivals and free occupied rooms.</p>
           </div>
           <div class="dash-highlight-actions">
             <a class="btn btn-primary btn-sm" th:href="@{/app/appointments}">View schedule</a>

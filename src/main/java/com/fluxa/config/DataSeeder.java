@@ -43,21 +43,21 @@ public class DataSeeder {
                 demo.setPlan("CLINIC");
             }
             demo.setFullName("Ahmad Faizal");
-            demo.setCompanyName("Klinik Haven Kajang");
+            demo.setCompanyName("Klinik Teduh Kajang");
             demo = users.save(demo);
 
             List<Doctor> existingDoctors = doctors.findByOwnerOrderByCreatedAtDesc(demo);
             Collections.reverse(existingDoctors);
             if (existingDoctors.isEmpty()) {
-                doctors.save(doctor(demo, "Dr. Ahmad Faizal", "Pengamal Perubatan Am", "ACTIVE", "+60 12-334 8890", "ahmad.faizal@haven.clinic"));
-                doctors.save(doctor(demo, "Dr. Nur Aisyah Kamal", "Pediatrik", "ACTIVE", "+60 13-227 4412", "nur.aisyah@haven.clinic"));
-                doctors.save(doctor(demo, "Dr. Kavitha Rajendran", "Perubatan Dalaman", "ON_LEAVE", "+60 16-908 5521", "kavitha.rajendran@haven.clinic"));
+                doctors.save(doctor(demo, "Dr. Ahmad Faizal", "Pengamal Perubatan Am", "ACTIVE", "+60 12-334 8890", "ahmad.faizal@teduh.test"));
+                doctors.save(doctor(demo, "Dr. Nur Aisyah Kamal", "Pediatrik", "ACTIVE", "+60 13-227 4412", "nur.aisyah@teduh.test"));
+                doctors.save(doctor(demo, "Dr. Kavitha Rajendran", "Perubatan Dalaman", "ON_LEAVE", "+60 16-908 5521", "kavitha.rajendran@teduh.test"));
                 existingDoctors = doctors.findByOwnerOrderByCreatedAtDesc(demo);
                 Collections.reverse(existingDoctors);
             } else {
-                applyDoctor(existingDoctors, 0, "Dr. Ahmad Faizal", "Pengamal Perubatan Am", "ACTIVE", "+60 12-334 8890", "ahmad.faizal@haven.clinic");
-                applyDoctor(existingDoctors, 1, "Dr. Nur Aisyah Kamal", "Pediatrik", "ACTIVE", "+60 13-227 4412", "nur.aisyah@haven.clinic");
-                applyDoctor(existingDoctors, 2, "Dr. Kavitha Rajendran", "Perubatan Dalaman", "ON_LEAVE", "+60 16-908 5521", "kavitha.rajendran@haven.clinic");
+                applyDoctor(existingDoctors, 0, "Dr. Ahmad Faizal", "Pengamal Perubatan Am", "ACTIVE", "+60 12-334 8890", "ahmad.faizal@teduh.test");
+                applyDoctor(existingDoctors, 1, "Dr. Nur Aisyah Kamal", "Pediatrik", "ACTIVE", "+60 13-227 4412", "nur.aisyah@teduh.test");
+                applyDoctor(existingDoctors, 2, "Dr. Kavitha Rajendran", "Perubatan Dalaman", "ON_LEAVE", "+60 16-908 5521", "kavitha.rajendran@teduh.test");
                 doctors.saveAll(existingDoctors);
             }
 

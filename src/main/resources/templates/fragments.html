@@ -3,7 +3,7 @@
 <head th:fragment="head(title)">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title th:text="${title}">Haven Clinic</title>
+  <title th:text="${title}">Teduh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 </head>
 <body>
 <nav th:fragment="marketing-nav" class="site-nav" id="siteNav">
-  <a class="brand" th:href="@{/}"><span class="brand-mark"></span> Haven</a>
+  <a class="brand" th:href="@{/}"><span class="brand-mark"></span> Teduh</a>
   <div class="nav-links">
     <a href="#features">Features</a>
     <a href="#pricing">Pricing</a>
@@ -26,8 +26,8 @@
 </nav>
 
 <footer th:fragment="footer" class="footer">
-  <div><strong style="color:var(--ink)">Haven</strong> — Clinic &amp; hospital care software</div>
-  <div>© 2026 Haven Clinic. Built with Java + Spring Boot.</div>
+  <div><strong style="color:var(--ink)">Teduh</strong>: clinic &amp; hospital care software</div>
+  <div>© 2026 Teduh. Built with Java + Spring Boot.</div>
 </footer>
 
 <script th:fragment="nav-script">
@@ -40,7 +40,7 @@
 </script>
 
 <aside th:fragment="sidebar" class="icon-rail" id="sidebar">
-  <a class="rail-brand" th:href="@{/app}" title="Haven">
+  <a class="rail-brand" th:href="@{/app}" title="Teduh">
     <span class="brand-mark"></span>
   </a>
   <nav class="rail-nav">
@@ -112,7 +112,7 @@
         }
         Swal.fire({
           title: 'Sign out?',
-          text: 'You will need to sign in again to use Haven.',
+          text: 'You will need to sign in again to use Teduh.',
           icon: 'question',
           showCancelButton: true,
           confirmButtonText: 'Sign out',
@@ -139,7 +139,7 @@
     <button class="mobile-toggle" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Open menu">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
-    <a class="brand topbar-brand" th:href="@{/app}"><span class="brand-mark"></span> Haven</a>
+    <a class="brand topbar-brand" th:href="@{/app}"><span class="brand-mark"></span> Teduh</a>
   </div>
   <nav class="top-links">
     <a th:href="@{/app}" th:classappend="${page == 'dashboard'} ? ' active'">Dashboard</a>

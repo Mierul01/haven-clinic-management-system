@@ -405,3 +405,22 @@ body.tp { margin: 0; background: var(--paper); color: var(--ink); font-family: v
   .tp-field .tp-eye { width: 42px; height: 42px; }
   .tp-demo-box { padding: .65rem .9rem; }
 }
+/* Tall screens: rows grow a little but never spread into gaps; the extra height goes to bigger type */
+@media (min-width: 1101px) {
+  .tp-board-grid .tp-rooms { justify-content: flex-start; flex: 0 1 auto; }
+  .tp-board-grid .tp-rooms li { padding-block: clamp(.3rem, 1.5vh, .95rem); }
+  .tp-board-grid > * > .tp-meter-split { margin-top: auto; }
+  .tp-board-grid .tp-q { justify-content: space-between; }
+}
+@media (min-width: 1101px) and (min-height: 960px) {
+  .tp-hero h1 { font-size: clamp(2.6rem, min(6vw, 10vh), 7.5rem); }
+  .tp-board-grid .tp-q b, .tp-board-grid .tp-rooms li { font-size: 1.12rem; }
+  .tp-board-grid .tp-q time { font-size: 1.25rem; }
+}
+/* Final hero sizing: content keeps its natural height and sits centred in the first screen */
+@media (min-width: 1101px) {
+  .tp-hero { align-items: center; }
+  .tp-board-grid { flex: none; }
+  .tp-board-grid .tp-q, .tp-board-grid .tp-rooms { flex: none; justify-content: flex-start; }
+  .tp-board-grid .tp-q li { padding-block: clamp(.35rem, 1.3vh, 1rem); }
+}

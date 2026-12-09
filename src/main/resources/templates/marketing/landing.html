@@ -7,252 +7,239 @@
   <meta name="description" content="Teduh keeps a Malaysian clinic's patients, appointments, prescriptions, bills, rooms and stock in one place."/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
   <link rel="stylesheet" th:href="@{/css/landing.css}"/>
   <script>document.documentElement.classList.add('js');</script>
 </head>
-<body class="lp">
+<body class="tp">
 
-<a class="lp-skip" href="#main">Skip to content</a>
+<a class="tp-skip" href="#main">Skip to content</a>
 
-<header class="lp-nav" id="top">
-  <div class="lp-wrap lp-nav-in">
-    <a class="lp-brand" th:href="@{/}" aria-label="Teduh home">
-      <span class="lp-mark" aria-hidden="true"></span>Teduh
-    </a>
-    <nav class="lp-links" aria-label="Page sections">
-      <a href="#visit">How a visit runs</a>
-      <a href="#modules">Modules</a>
-      <a href="#pricing">Pricing</a>
+<header class="tp-nav">
+  <div class="tp-wrap tp-nav-in">
+    <a class="tp-brand" th:href="@{/}" aria-label="Teduh home"><span class="tp-mark" aria-hidden="true"></span>Teduh</a>
+    <nav class="tp-links" aria-label="Page sections">
+      <a href="#papers">At the counter</a>
+      <a href="#directory">Modules</a>
+      <a href="#fees">Pricing</a>
     </nav>
-    <div class="lp-nav-actions">
-      <a class="lp-textlink" th:href="@{/login}">Login</a>
-      <a class="lp-btn lp-btn-main lp-btn-sm" th:href="@{/demo}">Open the demo</a>
+    <div class="tp-nav-end">
+      <a class="tp-link" th:href="@{/login}">Login</a>
+      <a class="tp-btn tp-btn-line tp-btn-sm" th:href="@{/register}">Register</a>
     </div>
   </div>
 </header>
 
 <main id="main">
 
-  <!-- Hero: dark band, one main action, the real queue screen beside it -->
-  <section class="lp-hero" aria-labelledby="hero-title">
-    <div class="lp-wrap lp-hero-in">
-      <div class="lp-hero-copy">
-        <h1 id="hero-title" class="rv" style="--d:0s">From the front counter to the cashier, <em>one screen.</em></h1>
-        <p class="lp-lead rv" style="--d:.08s">Teduh keeps a small clinic's patients, appointments, prescriptions, bills, rooms and stock together, so the receptionist, the doctor and the owner all see the same day.</p>
-        <div class="lp-hero-cta rv" style="--d:.16s">
-          <a class="lp-btn lp-btn-main" th:href="@{/demo}">Open Klinik Teduh Kajang</a>
-          <a class="lp-textlink lp-on-dark" th:href="@{/register}">or register your own clinic</a>
+  <!-- Hero: headline on paper, the clinic's live board as a full-width signboard underneath -->
+  <section class="tp-hero" aria-labelledby="hero-title">
+    <div class="tp-wrap tp-hero-in">
+      <div class="tp-hero-top">
+        <h1 id="hero-title" class="rv">Your clinic's whole day, <span class="tp-ink">on one board.</span></h1>
+        <div class="tp-hero-side rv" style="--d:.08s">
+          <p class="tp-lead">Who is waiting, which room is free, what the cashier is still owed and which box of gloves runs out next. Teduh puts the counter, the doctor and the owner on the same page.</p>
+          <a class="tp-btn tp-btn-main" th:href="@{/demo}">Open the demo clinic</a>
+          <p class="tp-note">Opens Klinik Teduh Kajang with sample patients. No sign-up.</p>
         </div>
-        <p class="lp-hero-note rv" style="--d:.22s">The demo opens a sample clinic with patients and doctors already in it. No sign-up.</p>
       </div>
 
-      <figure class="lp-queue rv" style="--d:.12s" aria-label="Preview of today's appointment queue in Teduh">
-        <div class="lp-queue-head">
-          <div>
-            <p class="lp-queue-clinic">Klinik Teduh Kajang</p>
-            <p class="lp-queue-title">Today's appointments</p>
+      <figure class="tp-board rv" style="--d:.14s" aria-label="Teduh's dashboard for Klinik Teduh Kajang: today's queue, rooms and low stock">
+        <div class="tp-board-bar">
+          <span class="tp-board-name">Klinik Teduh Kajang</span>
+          <span class="tp-board-sign">Papan hari ini <span aria-hidden="true">·</span> Today's board</span>
+        </div>
+        <div class="tp-board-grid">
+          <div class="tp-panel tp-panel-queue">
+            <p class="tp-panel-title">Giliran <span>Queue</span></p>
+            <ol class="tp-q">
+              <li>
+                <time>09:30</time>
+                <span class="tp-q-who"><b>Siti Aminah binti Osman</b><small>Semakan susulan · Dr. Ahmad Faizal</small></span>
+                <span class="tp-pill tp-pill-in">Checked in</span>
+              </li>
+              <li>
+                <time>10:15</time>
+                <span class="tp-q-who"><b>Tan Wei Ming</b><small>Tekanan darah · Dr. Ahmad Faizal</small></span>
+                <span class="tp-pill tp-pill-in">Checked in</span>
+              </li>
+              <li>
+                <time>11:00</time>
+                <span class="tp-q-who"><b>Nur Qalesya binti Hafiz</b><small>Demam kanak-kanak · Dr. Nur Aisyah Kamal</small></span>
+                <span class="tp-pill">Scheduled</span>
+              </li>
+              <li>
+                <time>15:00</time>
+                <span class="tp-q-who"><b>Rajan a/l Muthusamy</b><small>Pemantauan kencing manis · Dr. Ahmad Faizal</small></span>
+                <span class="tp-pill">Scheduled</span>
+              </li>
+            </ol>
           </div>
-          <span class="lp-queue-count">3 visits</span>
+          <div class="tp-panel">
+            <p class="tp-panel-title">Bilik <span>Rooms</span></p>
+            <ul class="tp-rooms">
+              <li><span>Bilik Rundingan 1</span><i class="tp-free">Available</i></li>
+              <li><span>Bilik Rundingan 2</span><i class="tp-busy">Occupied</i></li>
+              <li><span>Wad A</span><i class="tp-free">Available</i></li>
+              <li><span>Bilik Makmal</span><i class="tp-free">Available</i></li>
+            </ul>
+            <div class="tp-meter tp-meter-split" aria-hidden="true"><i style="--w:74%"></i><i class="tp-m-busy" style="--w:25%"></i></div>
+            <p class="tp-small">3 of 4 rooms free right now</p>
+          </div>
+          <div class="tp-panel">
+            <p class="tp-panel-title">Kaunter <span>Counter</span></p>
+            <p class="tp-owed"><b>RM 195.00</b> still owed</p>
+            <div class="tp-meter"><i style="--w:29%"></i></div>
+            <p class="tp-small">29% of billed collected · 1 bill overdue</p>
+            <p class="tp-panel-title tp-mt">Stok <span>Stock</span></p>
+            <p class="tp-low"><b>Sarung tangan</b> 18 kotak, reorder at 20</p>
+            <div class="tp-meter tp-meter-low" aria-hidden="true"><i style="--w:30%"></i></div>
+            <p class="tp-low"><b class="tp-ok">Pelitup muka</b> 240 kotak</p>
+          </div>
         </div>
-        <ol class="lp-queue-list">
-          <li class="lp-row lp-row-live">
-            <time>09:30</time>
-            <div class="lp-row-who">
-              <strong>Siti Aminah binti Osman</strong>
-              <span>Semakan susulan · Dr. Ahmad Faizal</span>
-            </div>
-            <span class="lp-status lp-status-flip" aria-label="Status: checked in">
-              <span class="lp-s-a" aria-hidden="true">Scheduled</span>
-              <span class="lp-s-b" aria-hidden="true">Checked in</span>
-            </span>
-          </li>
-          <li class="lp-row">
-            <time>10:15</time>
-            <div class="lp-row-who">
-              <strong>Tan Wei Ming</strong>
-              <span>Semakan tekanan darah · Dr. Ahmad Faizal</span>
-            </div>
-            <span class="lp-status lp-st-in">Checked in</span>
-          </li>
-          <li class="lp-row">
-            <time>11:00</time>
-            <div class="lp-row-who">
-              <strong>Nur Qalesya binti Hafiz</strong>
-              <span>Demam kanak-kanak · Dr. Nur Aisyah Kamal</span>
-            </div>
-            <span class="lp-status">Scheduled</span>
-          </li>
-        </ol>
-        <div class="lp-queue-foot">
-          <span><b>Bilik Rundingan 1</b> available</span>
-          <span><b>RM 45.00</b> waiting at the counter</span>
-        </div>
-        <figcaption class="lp-queue-cap">Siti arrives, the receptionist taps Check in, and the doctor sees she is ready.</figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- One visit traced through every module -->
-  <section class="lp-visit" id="visit" aria-labelledby="visit-title">
-    <div class="lp-wrap">
-      <div class="lp-sec-head rv">
-        <h2 id="visit-title">One visit, followed all the way through.</h2>
-        <p>Siti's follow-up touches five desks. In Teduh each step is one record, linked to the last, so nobody re-types her name.</p>
+  <!-- What leaves the counter: the real print slips, fanned like papers on a desk -->
+  <section class="tp-papers" id="papers" aria-labelledby="papers-title">
+    <div class="tp-wrap tp-papers-in">
+      <div class="tp-papers-copy rv">
+        <h2 id="papers-title">Siti walks in at 09:30. She leaves with two slips.</h2>
+        <p>The receptionist taps <b>Check in</b>. Dr. Ahmad writes her prescription on the same record. The cashier opens a bill that already knows her name. Both slips print straight from Teduh, so nobody copies anything by hand.</p>
+        <ol class="tp-steps">
+          <li><span><b>Book</b> at the counter, the doctor's time slot is checked for clashes.</span></li>
+          <li><span><b>Check in</b> with one tap when she arrives.</span></li>
+          <li><span><b>Prescribe</b> and print the slip for the dispensary.</span></li>
+          <li><span><b>Bill</b> with a number that never repeats, then mark it paid.</span></li>
+        </ol>
       </div>
-      <ol class="lp-track">
-        <li class="rv" style="--d:0s">
-          <span class="lp-dot" aria-hidden="true"></span>
-          <h3>Book</h3>
-          <p>The counter books 09:30 with Dr. Ahmad Faizal.</p>
-          <code class="lp-chip">Semakan susulan</code>
-        </li>
-        <li class="rv" style="--d:.06s">
-          <span class="lp-dot" aria-hidden="true"></span>
-          <h3>Check in</h3>
-          <p>She arrives. One tap moves her from Scheduled to Checked in.</p>
-          <code class="lp-chip lp-chip-green">Checked in</code>
-        </li>
-        <li class="rv" style="--d:.12s">
-          <span class="lp-dot" aria-hidden="true"></span>
-          <h3>Prescribe</h3>
-          <p>The doctor writes the medicine and how to take it.</p>
-          <code class="lp-chip">Amoxicillin 500mg, 3 kali sehari selepas makan</code>
-        </li>
-        <li class="rv" style="--d:.18s">
-          <span class="lp-dot" aria-hidden="true"></span>
-          <h3>Bill</h3>
-          <p>The cashier raises the bill with an automatic number.</p>
-          <code class="lp-chip">BILL-0001 · RM 80.00</code>
-        </li>
-        <li class="rv" style="--d:.24s">
-          <span class="lp-dot lp-dot-end" aria-hidden="true"></span>
-          <h3>Paid</h3>
-          <p>Paid shows on the dashboard and in the day's report.</p>
-          <code class="lp-chip lp-chip-green">Paid</code>
-        </li>
-      </ol>
+      <div class="tp-desk" aria-hidden="true">
+        <div class="tp-slip tp-slip-rx rv" style="--d:.06s">
+          <p class="tp-slip-clinic">Klinik Teduh Kajang</p>
+          <p class="tp-slip-kind">Preskripsi / Prescription</p>
+          <hr/>
+          <p class="tp-slip-row"><span>Patient</span><b>Siti Aminah binti Osman</b></p>
+          <p class="tp-slip-row"><span>Doctor</span><b>Dr. Ahmad Faizal</b></p>
+          <p class="tp-slip-drug">Amoxicillin 500mg</p>
+          <p class="tp-slip-how">3 kali sehari selepas makan</p>
+          <p class="tp-slip-sign">Doctor's signature ____________</p>
+        </div>
+        <div class="tp-slip tp-slip-bill rv" style="--d:.14s">
+          <p class="tp-slip-clinic">Klinik Teduh Kajang</p>
+          <p class="tp-slip-kind">Bil / Bill <span>BILL-0001</span></p>
+          <hr/>
+          <p class="tp-slip-row"><span>Konsultasi + ubat</span><b>RM 80.00</b></p>
+          <p class="tp-slip-total"><span>Total</span><b>RM 80.00</b></p>
+          <p class="tp-stamp">Paid</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Modules: editorial list, inventory row carries a live stock bar -->
-  <section class="lp-modules" id="modules" aria-labelledby="modules-title">
-    <div class="lp-wrap lp-modules-in">
-      <div class="lp-modules-side rv">
-        <h2 id="modules-title">The rest of the clinic, on the same page.</h2>
-        <p>Ten menus, each built around a job someone in the clinic already does by hand or on WhatsApp.</p>
-        <a class="lp-textlink" th:href="@{/demo}">Click through them in the demo</a>
+  <!-- Directory: modules listed like a clinic's wayfinding sign, Malay first -->
+  <section class="tp-dir" id="directory" aria-labelledby="dir-title">
+    <div class="tp-wrap tp-dir-in">
+      <div class="tp-dir-head rv">
+        <h2 id="dir-title">Direktori <span>Everything inside</span></h2>
+        <p>Nine rooms, one building. Every list is searchable and paged, every record can be edited, and nothing is removed without asking first.</p>
       </div>
-      <ul class="lp-mod-list">
-        <li class="rv" style="--d:0s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-          <div><h3>Patients</h3><p>Age, blood type, phone and allergies, ready before the doctor calls the name.</p></div>
-        </li>
-        <li class="rv" style="--d:.05s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19.5c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M18 8v4M16 10h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <div><h3>Doctors</h3><p>Specialty, contact and who is on leave today, so nobody books a doctor who isn't in.</p></div>
-        </li>
-        <li class="rv" style="--d:.1s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V7.5L12 4l8 3.5V19" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 19v-5h6v5M4 19h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><h3>Rooms</h3><p>Consultation rooms, wards, ICU and lab marked Available, Occupied or Maintenance.</p></div>
-        </li>
-        <li class="rv" style="--d:.15s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M9 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <div><h3>Billing</h3><p>Pending, Paid and Overdue, with the outstanding total on the dashboard.</p></div>
-        </li>
-        <li class="lp-mod-wide rv" style="--d:.2s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 8.5L12 4l7.5 4.5v7L12 20l-7.5-4.5v-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 8.5L12 13l7.5-4.5M12 13v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-          <div>
-            <h3>Inventory</h3>
-            <p>Each item has a reorder level. Drop below it and the row turns amber.</p>
-            <div class="lp-stock">
-              <div class="lp-stock-row">
-                <span>Pelitup muka</span><span class="lp-bar"><i style="--w:86%"></i></span><b>240 kotak</b>
-              </div>
-              <div class="lp-stock-row lp-low">
-                <span>Sarung tangan pakai buang</span><span class="lp-bar"><i style="--w:18%"></i></span><b>18 kotak, reorder at 20</b>
-              </div>
-            </div>
-          </div>
-        </li>
-        <li class="rv" style="--d:.25s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4.5h6.5L19 9v10.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4.5V9h4.5M9.5 13.5h5M9.5 16.5h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <div><h3>Prescriptions</h3><p>Medicine, dose and instructions linked to the patient and the doctor who wrote them.</p></div>
-        </li>
-        <li class="rv" style="--d:.25s">
-          <span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V10M10 19V6M15 19v-7M20 19V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-          <div><h3>Reports</h3><p>Visits by status, room use and money in versus money owed, for the end of the day.</p></div>
-        </li>
+      <ul class="tp-sign">
+        <li class="rv"><span class="tp-no">01</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><div><h3>Pesakit <span>Patients</span></h3><p>Blood type, allergies and phone, plus a page with every visit, slip and unpaid bill.</p></div></li>
+        <li class="rv" style="--d:.04s"><span class="tp-no">02</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5V7M16 3.5V7M3.5 10h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Temujanji <span>Appointments</span></h3><p>Today, upcoming and past. A doctor can't be booked twice for the same slot.</p></div></li>
+        <li class="rv" style="--d:.08s"><span class="tp-no">03</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19.5c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M18 8v4M16 10h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Doktor <span>Doctors</span></h3><p>Specialty, contact, and who is on leave so nobody books them.</p></div></li>
+        <li class="rv" style="--d:.12s"><span class="tp-no">04</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4.5h6.5L19 9v10.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4.5V9h4.5M9.5 13.5h5M9.5 16.5h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Preskripsi <span>Prescriptions</span></h3><p>Medicine, dose and instructions, printed as a signed slip.</p></div></li>
+        <li class="rv" style="--d:.16s"><span class="tp-no">05</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M9 14h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Bil <span>Billing</span></h3><p>Pending, paid and overdue, with a printable bill for each.</p></div></li>
+        <li class="rv" style="--d:.2s"><span class="tp-no">06</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V7.5L12 4l8 3.5V19" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 19v-5h6v5M4 19h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Bilik <span>Rooms</span></h3><p>Consultation, ward, ICU and lab: available, occupied or under maintenance.</p></div></li>
+        <li class="rv" style="--d:.24s"><span class="tp-no">07</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 8.5L12 4l7.5 4.5v7L12 20l-7.5-4.5v-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 8.5L12 13l7.5-4.5M12 13v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><div><h3>Stok <span>Inventory</span></h3><p>Restock or record use in one click. Low items show before they run out.</p></div></li>
+        <li class="rv" style="--d:.28s"><span class="tp-no">08</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V10M10 19V6M15 19v-7M20 19V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><h3>Laporan <span>Reports</span></h3><p>Money collected per month and visits per day, ready to print.</p></div></li>
+        <li class="rv" style="--d:.32s"><span class="tp-no">09</span><span class="tp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5h3l2-5 4 10 2-5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Papan utama <span>Dashboard</span></h3><p>The queue with one-tap check-in, rooms right now and what's running low.</p></div></li>
       </ul>
     </div>
   </section>
 
-  <!-- Pricing as rows: three plans, compared line by line -->
-  <section class="lp-pricing" id="pricing" aria-labelledby="pricing-title">
-    <div class="lp-wrap">
-      <div class="lp-sec-head rv">
-        <h2 id="pricing-title">Pricing, per clinic, per month.</h2>
-        <p>Start in the free workspace. Move up when you add doctors, billing or more rooms.</p>
+  <!-- Fees: a printed rate card, plans compared row by row -->
+  <section class="tp-fees" id="fees" aria-labelledby="fees-title">
+    <div class="tp-wrap tp-fees-in">
+      <div class="tp-fees-copy rv">
+        <h2 id="fees-title">Senarai harga <span>Pricing per clinic, per month</span></h2>
+        <p>Start free with one doctor. Move up when the clinic adds a cashier, rooms or a ward.</p>
       </div>
-      <div class="lp-plans" role="list">
-        <div class="lp-plan rv" role="listitem" style="--d:0s">
-          <div class="lp-plan-name"><h3>Solo Clinic</h3><p>One doctor finding their feet.</p></div>
-          <p class="lp-plan-price">RM 0<span>/bln</span></p>
-          <ul><li>Patients and appointments</li><li>1 clinic profile</li><li>Full demo workspace</li></ul>
-          <a class="lp-btn lp-btn-quiet" th:href="@{/demo}">Try it free</a>
-        </div>
-        <div class="lp-plan rv" role="listitem" style="--d:.06s">
-          <div class="lp-plan-name"><h3>Practice</h3><p>A clinic with a counter, doctors and a cashier.</p></div>
-          <p class="lp-plan-price">RM 149<span>/bln</span></p>
-          <ul><li>Doctors and prescriptions</li><li>Billing and rooms</li><li>Inventory and reports</li></ul>
-          <a class="lp-btn lp-btn-quiet" th:href="@{/register}">Register for Practice</a>
-        </div>
-        <div class="lp-plan rv" role="listitem" style="--d:.12s">
-          <div class="lp-plan-name"><h3>Hospital Wing</h3><p>Wards, more rooms, your own branding.</p></div>
-          <p class="lp-plan-price">RM 389<span>/bln</span></p>
-          <ul><li>Everything in Practice</li><li>Wards and multiple rooms</li><li>Custom branding</li></ul>
-          <a class="lp-btn lp-btn-quiet" th:href="@{/register}">Register for Hospital Wing</a>
-        </div>
+      <div class="tp-rate rv" style="--d:.08s">
+        <table>
+          <caption class="tp-sr">Teduh plans compared</caption>
+          <thead>
+            <tr><th scope="col"><span class="tp-sr">Feature</span></th><th scope="col">Solo Clinic<small>RM 0</small></th><th scope="col">Practice<small>RM 149</small></th><th scope="col">Hospital Wing<small>RM 389</small></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Patients and appointments</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Doctors and prescriptions</th><td>-</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Billing and rooms</th><td>-</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Inventory and reports</th><td>-</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Wards and many rooms</th><td>-</td><td>-</td><td>Yes</td></tr>
+            <tr><th scope="row">Your own branding</th><td>-</td><td>-</td><td>Yes</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row"><span class="tp-sr">Choose</span></th>
+              <td><a class="tp-link" th:href="@{/demo}">Try it free</a></td>
+              <td><a class="tp-link" th:href="@{/register}">Register</a></td>
+              <td><a class="tp-link" th:href="@{/register}">Register</a></td></tr>
+          </tfoot>
+        </table>
       </div>
     </div>
   </section>
 
-  <!-- Closing band -->
-  <section class="lp-close" aria-labelledby="close-title">
-    <div class="lp-wrap lp-close-in rv">
-      <h2 id="close-title">Walk through Klinik Teduh Kajang before you decide.</h2>
-      <a class="lp-btn lp-btn-main" th:href="@{/demo}">Open the demo clinic</a>
+  <!-- Close: a queue ticket, the one personal touch on the way out -->
+  <section class="tp-close" aria-labelledby="close-title">
+    <div class="tp-wrap tp-close-in">
+      <div class="tp-ticket rv">
+        <p class="tp-ticket-top">Nombor giliran <span>Your number</span></p>
+        <p class="tp-ticket-no" aria-hidden="true">001</p>
+        <p class="tp-ticket-sub">Klinik Teduh Kajang</p>
+      </div>
+      <div class="tp-close-copy rv" style="--d:.08s">
+        <h2 id="close-title">You're next. Walk through the demo clinic before you decide.</h2>
+        <a class="tp-btn tp-btn-main" th:href="@{/demo}">Open the demo clinic</a>
+        <p class="tp-note tp-note-login">Or <a class="tp-link" th:href="@{/login}">log in</a> with the demo account: <b th:text="${@environment.getProperty('fluxa.demo.email')}">demo@teduh.test</b> / <b th:text="${@environment.getProperty('fluxa.demo.password')}">demo1234</b></p>
+      </div>
+      <div class="tp-inside rv" style="--d:.14s">
+        <p class="tp-inside-title">Already inside the demo</p>
+        <ul>
+          <li><b>4</b><span>patients, from an 8-year-old with a fever to a diabetes check</span></li>
+          <li><b>3</b><span>doctors, one of them on leave</span></li>
+          <li><b>4</b><span>rooms, from consultation to the ward</span></li>
+          <li><b>3</b><span>bills: paid, pending and overdue</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="lp-foot">
-  <div class="lp-wrap lp-foot-in">
-    <div class="lp-foot-brand">
-      <span class="lp-brand"><span class="lp-mark" aria-hidden="true"></span>Teduh</span>
-      <p>Clinic software, made for klinik in Malaysia.</p>
-    </div>
-    <nav class="lp-foot-links" aria-label="Footer">
-      <a href="#visit">How a visit runs</a>
-      <a href="#pricing">Pricing</a>
+<footer class="tp-foot">
+  <div class="tp-wrap tp-foot-in">
+    <span class="tp-brand"><span class="tp-mark" aria-hidden="true"></span>Teduh</span>
+    <p>Clinic software, made for klinik in Malaysia.</p>
+    <nav aria-label="Footer">
+      <a href="#directory">Modules</a>
+      <a href="#fees">Pricing</a>
       <a th:href="@{/login}">Login</a>
       <a th:href="@{/register}">Register</a>
     </nav>
-    <div class="lp-foot-end">
-      <!-- small pixel bunga raya, the one personal touch -->
-      <svg class="lp-pixel" viewBox="0 0 9 9" width="27" height="27" aria-hidden="true" shape-rendering="crispEdges">
+    <span class="tp-foot-end">
+      <svg class="tp-pixel" viewBox="0 0 9 9" width="27" height="27" aria-hidden="true" shape-rendering="crispEdges">
         <g fill="#c8433a"><rect x="3" y="0" width="3" height="1"/><rect x="2" y="1" width="5" height="2"/><rect x="0" y="3" width="3" height="3"/><rect x="6" y="3" width="3" height="3"/><rect x="2" y="6" width="5" height="2"/><rect x="3" y="8" width="3" height="1"/></g>
         <g fill="#f2b544"><rect x="3" y="3" width="3" height="3"/></g>
         <g fill="#8a1f1a"><rect x="4" y="4" width="1" height="1"/></g>
       </svg>
-      <span>© 2026 Teduh</span>
-    </div>
+      © 2026 Teduh
+    </span>
   </div>
 </footer>
 
 <script>
-  // Sections animate in each time they enter the viewport and reset once they leave,
+  // Sections animate in every time they enter the viewport and reset once they leave,
   // so scrolling back up or down replays them.
   (function () {
     var items = document.querySelectorAll('.rv');
@@ -261,17 +248,11 @@
       return;
     }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) e.target.classList.add('in');
-        else e.target.classList.remove('in');
-      });
-    }, { threshold: 0.15 });
+      entries.forEach(function (e) { e.target.classList.toggle('in', e.isIntersecting); });
+    }, { threshold: 0.12 });
     items.forEach(function (el) { io.observe(el); });
-
-    var nav = document.querySelector('.lp-nav');
-    window.addEventListener('scroll', function () {
-      nav.classList.toggle('scrolled', window.scrollY > 8);
-    }, { passive: true });
+    var nav = document.querySelector('.tp-nav');
+    window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 8); }, { passive: true });
   })();
 </script>
 </body>

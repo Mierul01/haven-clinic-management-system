@@ -81,14 +81,15 @@ img { max-width: 100%; display: block; }
   align-items: center;
   gap: 0.55rem;
 }
+/* Teduh logo: marigold dot with a soft ring, same as the favicon and the landing page */
 .brand-mark {
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.15rem;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 35%, #fff 0 18%, transparent 19%),
-    linear-gradient(145deg, var(--sage), var(--sage-mid));
-  box-shadow: 0 8px 18px rgba(0, 125, 76, 0.28);
+  background: #f2b544;
+  box-shadow: 0 0 0 0.28rem rgba(242, 181, 68, 0.32);
+  flex-shrink: 0;
 }
 .nav-links { display: flex; align-items: center; gap: 1.4rem; color: var(--muted); font-weight: 600; }
 .nav-links a:hover { color: var(--ink); }
@@ -411,9 +412,8 @@ img { max-width: 100%; display: block; }
   flex-shrink: 0;
 }
 .rail-brand .brand-mark {
-  width: 1.15rem;
-  height: 1.15rem;
-  box-shadow: none;
+  width: 0.85rem;
+  height: 0.85rem;
 }
 .rail-nav {
   display: flex;
@@ -487,8 +487,8 @@ img { max-width: 100%; display: block; }
 }
 .topbar-brand { font-size: 1rem; }
 .topbar-brand .brand-mark {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 0.85rem;
+  height: 0.85rem;
 }
 .top-links {
   display: flex;

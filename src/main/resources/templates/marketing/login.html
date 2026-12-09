@@ -65,23 +65,13 @@
       </form>
       <p class="tp-or">or look around first</p>
       <div class="tp-demo-box">
-        <p>Demo clinic: <b th:text="${@environment.getProperty('fluxa.demo.email')}">demo@teduh.test</b> / <b th:text="${@environment.getProperty('fluxa.demo.password')}">demo1234</b></p>
-        <button type="button" class="tp-btn tp-btn-line" id="fillDemo"
-                th:data-email="${@environment.getProperty('fluxa.demo.email')}"
-                th:data-password="${@environment.getProperty('fluxa.demo.password')}">Fill in demo login</button>
+        <p>Sample clinic, no password needed.</p>
+        <a class="tp-btn tp-btn-line" th:href="@{/demo}">Open the demo clinic</a>
       </div>
       <p class="tp-switch">New clinic? <a class="tp-link" th:href="@{/register}">Register your clinic</a></p>
     </div>
   </main>
 </div>
-<script>
-  // Puts the shared demo account into the form so the visitor only presses Log in.
-  document.getElementById('fillDemo').addEventListener('click', function () {
-    document.getElementById('username').value = this.dataset.email;
-    document.getElementById('password').value = this.dataset.password;
-    document.querySelector('.tp-form .tp-btn-main').focus();
-  });
-</script>
 <script>
   // Eye button: shows the typed password as text, press again to hide it.
   document.querySelectorAll("[data-eye]").forEach(function (btn) {

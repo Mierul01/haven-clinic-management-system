@@ -4,6 +4,8 @@ Teduh runs a small clinic's whole day in one place: the front desk checks patien
 
 It is built with **Java 17, Spring Boot 3.3, Spring Security and Thymeleaf**. The demo clinic, **Klinik Teduh Kajang**, is fictional and comes with sample patients, doctors, rooms and bills in **RM**.
 
+**Live site: [teduh-klinik.onrender.com](https://teduh-klinik.onrender.com)**. Press **Open the demo clinic**, no sign-up needed. It runs on Render's free plan, so the first visit after a quiet spell can take up to a minute to wake up, and the database resets when the site restarts.
+
 ![Teduh landing page](docs/screenshots/landing.png)
 
 ---

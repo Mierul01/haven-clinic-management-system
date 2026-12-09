@@ -1,0 +1,39 @@
+/* Shared pop-ups and loading screen. Every one carries the Teduh marigold mark
+   and sits on a blurred page, so the system always looks like itself. */
+
+/* Teduh mark used as the dialog and loading icon */
+.teduh-mark { position: relative; display: block; width: 4.6rem; height: 4.6rem; border-radius: 50%; background: rgba(242, 181, 68, .22); }
+.teduh-mark::before { content: ""; position: absolute; inset: 1.15rem; border-radius: 50%; background: #f2b544; box-shadow: 0 0 0 .55rem rgba(242, 181, 68, .32); }
+.teduh-mark.is-danger { background: rgba(180, 35, 24, .12); }
+.teduh-mark.is-danger::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 1.35rem/1 system-ui, sans-serif; color: #5a1a12; }
+
+/* SweetAlert2 restyle: blurred page behind, rounder card, system buttons */
+.swal2-container.teduh-wrap { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(16, 38, 30, .28) !important; }
+.swal2-popup.teduh-pop { border-radius: 28px; padding: 2rem 1.75rem 1.6rem; width: min(30rem, calc(100vw - 2rem)); box-shadow: 0 30px 70px -30px rgba(16, 38, 30, .55); font-family: inherit; }
+.swal2-icon.teduh-icon { border: 0 !important; width: auto; height: auto; margin: .4rem auto 1rem; }
+.swal2-icon.teduh-icon .swal2-icon-content { display: block; }
+.teduh-pop .swal2-title { font-size: 1.55rem; font-weight: 800; color: #14231c; padding: 0 .5rem; letter-spacing: -.02em; }
+.teduh-pop .swal2-html-container { color: #56645c; font-size: 1rem; margin-top: .6rem; }
+.teduh-pop .swal2-actions { gap: .7rem; margin-top: 1.5rem; }
+.teduh-btn { min-height: 46px; min-width: 7.5rem; padding: .65rem 1.4rem; border-radius: 14px; border: 2px solid transparent; font-weight: 700; font-size: .98rem; font-family: inherit; cursor: pointer; transition: background-color .15s ease, transform .15s ease; }
+.teduh-btn:active { transform: translateY(1px); }
+.teduh-btn:focus-visible { outline: 3px solid #f2b544; outline-offset: 2px; }
+.teduh-ok { background: #0f6b45; color: #fff; }
+.teduh-ok:hover { background: #0c5a3a; }
+.teduh-ok.is-danger { background: #b42318; }
+.teduh-ok.is-danger:hover { background: #962015; }
+.teduh-cancel { background: transparent; color: #14231c; border-color: #cfd8d2; }
+.teduh-cancel:hover { background: #eef2ef; }
+
+/* Loading screen: shows only when a page or save takes longer than a moment */
+.teduh-load { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(16, 38, 30, .22); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+.teduh-load.on { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+.teduh-load-card { display: grid; justify-items: center; gap: .9rem; padding: 1.6rem 2.2rem 1.4rem; border-radius: 28px; background: #fffdf8; box-shadow: 0 30px 70px -30px rgba(16, 38, 30, .55); color: #14231c; font-weight: 700; }
+.teduh-load .teduh-mark::before { animation: teduhBreathe 1.1s ease-in-out infinite alternate; }
+@keyframes teduhBreathe { from { transform: scale(.82); } to { transform: scale(1.05); } }
+.teduh-load-text { font-size: .98rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .teduh-load .teduh-mark::before { animation: none; }
+  .teduh-load, .teduh-btn { transition: none; }
+}

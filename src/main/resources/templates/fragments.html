@@ -12,6 +12,8 @@
   <link rel="stylesheet" th:href="@{/css/app.css}"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" th:href="@{/css/teduh-ui.css}"/>
+  <script th:src="@{/js/teduh-ui.js}" defer></script>
 </head>
 <body>
 <nav th:fragment="marketing-nav" class="site-nav" id="siteNav">
@@ -109,24 +111,15 @@
   <script>
     (function () {
       function askLogout() {
-        if (typeof Swal === 'undefined') {
-          if (confirm('Sign out now?')) document.getElementById('logoutForm').submit();
-          return;
-        }
-        Swal.fire({
+        Teduh.ask({
           title: 'Sign out?',
           text: 'You will need to sign in again to use Teduh.',
-          icon: 'question',
-          showCancelButton: true,
-          confirmButtonText: 'Sign out',
-          cancelButtonText: 'Cancel',
-          confirmButtonColor: '#007D4C',
-          cancelButtonColor: '#94a3b8',
-          reverseButtons: true
-        }).then(function (result) {
-          if (result.isConfirmed) {
-            document.getElementById('logoutForm').submit();
-          }
+          confirm: 'Sign out',
+          cancel: 'Stay signed in'
+        }).then(function (yes) {
+          if (!yes) return;
+          Teduh.loading('Signing out');
+          document.getElementById('logoutForm').submit();
         });
       }
       document.addEventListener('click', function (e) {
@@ -228,13 +221,15 @@
       var f = e.target;
       if (!f.dataset.confirm || f.dataset.confirmed) return;
       e.preventDefault();
-      function go() { f.dataset.confirmed = '1'; f.submit(); }
-      if (typeof Swal === 'undefined') { if (confirm(f.dataset.confirm)) go(); return; }
-      Swal.fire({
-        titleText: f.dataset.confirm, text: f.dataset.confirmText || 'This cannot be undone.', icon: 'warning',
-        showCancelButton: true, confirmButtonText: 'Remove', cancelButtonText: 'Keep it',
-        confirmButtonColor: '#b42318', cancelButtonColor: '#667085', reverseButtons: true, focusCancel: true
-      }).then(function (r) { if (r.isConfirmed) go(); });
+      Teduh.ask({
+        title: f.dataset.confirm, text: f.dataset.confirmText || 'This cannot be undone.',
+        confirm: 'Remove', cancel: 'Keep it', danger: true
+      }).then(function (yes) {
+        if (!yes) return;
+        f.dataset.confirmed = '1';
+        Teduh.loading('Removing');
+        f.submit();
+      });
     });
   })();
 </script>

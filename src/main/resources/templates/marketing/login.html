@@ -9,6 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
   <link rel="stylesheet" th:href="@{/css/landing.css}"/>
+  <link rel="stylesheet" th:href="@{/css/teduh-ui.css}"/>
+  <script th:src="@{/js/teduh-ui.js}" defer></script>
 </head>
 <body class="tp">
 <div class="tp-auth">
@@ -50,7 +52,7 @@
       <p>Use the email and password you registered with.</p>
       <div th:if="${error}" class="tp-alert tp-alert-error" role="alert" th:text="${error}"></div>
       <div th:if="${message}" class="tp-alert tp-alert-ok" role="status" th:text="${message}"></div>
-      <form class="tp-form" th:action="@{/login}" method="post">
+      <form class="tp-form" th:action="@{/login}" method="post" data-loading="Logging in">
         <div class="tp-field">
           <label for="username">Email</label>
           <input id="username" name="username" type="email" required autocomplete="username" placeholder="you@clinic.com"/>

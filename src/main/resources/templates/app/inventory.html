@@ -8,56 +8,124 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Inventory</h1>
-        <p>Clinic supplies and pharmacy stock.</p>
+      <div class="app-top">
+        <div>
+          <h1>Inventory</h1>
+          <p>Stock in the clinic. Restock or record what was used; items at or under their reorder level turn amber.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-open="dlgSupply">New item</button>
+        </div>
       </div>
-    </div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <section class="panel" style="margin-bottom:1rem">
-      <div class="panel-head"><h2>Add supply</h2></div>
-      <div class="panel-body">
-        <form class="form-inline" th:action="@{/app/inventory}" method="post">
-          <div class="field"><label>Name</label><input name="name" required/></div>
-          <div class="field"><label>Category</label>
-            <select name="category"><option>PPE</option><option>Pharmacy</option><option>First Aid</option><option>Lab</option><option>Other</option></select>
-          </div>
-          <div class="field"><label>Quantity</label><input name="quantity" type="number" min="0" required/></div>
-          <div class="field"><label>Unit</label><input name="unit" value="pcs"/></div>
-          <div class="field"><label>Reorder level</label><input name="reorderLevel" type="number" min="0" value="10"/></div>
-          <button class="btn btn-primary" type="submit">Add</button>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <div class="tiles">
+        <div class="tile sky">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 8.5L12 4l7.5 4.5v7L12 20l-7.5-4.5v-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 8.5L12 13l7.5-4.5M12 13v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Items tracked</span><span class="tile-value" th:text="${supplyCount}">4</span>
+          <div class="tile-foot"><div class="meter"><i style="--w:100%"></i></div><span class="tile-sub">Everything on the shelves</span></div>
+        </div>
+        <div class="tile">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Stocked well</span><span class="tile-value" th:text="${supplyCount - lowStockCount}">3</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (supplyCount == 0 ? 0 : (supplyCount - lowStockCount) * 100 / supplyCount) + '%'}"></i></div><span class="tile-sub">Above their reorder level</span></div>
+        </div>
+        <a class="tile amber" th:href="@{/app/inventory(low='true')}">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4l9 16H3L12 4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="tile-label">Running low</span><span class="tile-value" th:text="${lowStockCount}">1</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (supplyCount == 0 ? 0 : lowStockCount * 100 / supplyCount) + '%'}"></i></div><span class="tile-sub">Show only these</span></div>
+        </a>
+        <div class="tile rose">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6h2l1.6 8.4a1 1 0 0 0 1 .8h6.8a1 1 0 0 0 1-.8L20 9H8.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="19" r="1.3" fill="currentColor"/><circle cx="17" cy="19" r="1.3" fill="currentColor"/></svg></span>
+          <span class="tile-label">Order first</span>
+          <span class="tile-value" style="font-size:1.05rem;line-height:1.35" th:text="${#lists.isEmpty(lowStock) ? 'Nothing to order' : lowStock[0].name}">Sarung tangan</span>
+          <div class="tile-foot"><span class="tile-sub" th:text="${#lists.isEmpty(lowStock) ? 'All items above reorder level' : lowStock[0].quantity + ' ' + lowStock[0].unit + ' left, reorder at ' + lowStock[0].reorderLevel}">18 left</span></div>
+        </div>
+      </div>
+
+      <section class="sheet">
+        <form class="toolbar" method="get" th:action="@{/app/inventory}" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Search item or category" aria-label="Search item or category"/>
+          </label>
+          <nav class="seg" aria-label="Stock filter">
+            <a th:href="@{/app/inventory(q=${q})}" th:classappend="${#strings.isEmpty(low)} ? 'on'">All items</a>
+            <a th:href="@{/app/inventory(q=${q}, low='true')}" th:classappend="${!#strings.isEmpty(low)} ? 'on'" th:text="${'Low stock (' + lowStockCount + ')'}">Low stock</a>
+          </nav>
+          <input type="hidden" name="low" th:value="${low}"/>
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
         </form>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Stock list</h2></div>
-      <div class="panel-body">
-        <table>
-          <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Reorder at</th><th></th></tr></thead>
-          <tbody>
-            <tr th:each="s : ${supplies}">
-              <td th:text="${s.name}">Name</td>
-              <td th:text="${s.category}">Cat</td>
-              <td th:text="${s.quantity + ' ' + s.unit}">0</td>
-              <td>
-                <span th:if="${s.quantity &lt;= s.reorderLevel}" class="badge badge-overdue">Low stock</span>
-                <span th:unless="${s.quantity &lt;= s.reorderLevel}" th:text="${s.reorderLevel}">10</span>
-              </td>
-              <td>
-                <form th:action="@{/app/inventory/delete}" method="post">
-                  <input type="hidden" name="id" th:value="${s.id}"/>
-                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(supplies)}">No supplies yet.</p>
-      </div>
-    </section>
-  </main>
+        <div class="sheet-body">
+          <table th:unless="${rows.empty}">
+            <thead><tr><th>Item</th><th>Category</th><th>In stock</th><th class="num">Reorder at</th><th>Restock / use</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr th:each="s : ${rows.content}" th:with="isLow=${s.quantity <= s.reorderLevel}">
+                <td><strong th:text="${s.name}">Item</strong></td>
+                <td th:text="${s.category}">PPE</td>
+                <td>
+                  <div class="stock-cell" th:classappend="${isLow} ? 'low'">
+                    <span><th:block th:text="${s.quantity + ' ' + s.unit}">240 kotak</th:block>
+                      <span class="badge badge-low" th:if="${isLow}">Low</span></span>
+                    <div class="meter"><i th:style="${'--w:' + (s.reorderLevel == 0 ? 100 : (s.quantity >= s.reorderLevel * 3 ? 100 : s.quantity * 100 / (s.reorderLevel * 3))) + '%'}"></i></div>
+                  </div>
+                </td>
+                <td class="num" th:text="${s.reorderLevel}">20</td>
+                <td>
+                  <form class="adjust" th:action="@{/app/inventory/adjust}" method="post">
+                    <input type="hidden" name="id" th:value="${s.id}"/><input type="hidden" name="returnTo"/>
+                    <input type="number" name="amount" min="1" max="100000" value="1" required th:aria-label="${'How many ' + s.unit + ' of ' + s.name}"/>
+                    <button type="submit" name="direction" value="add" th:aria-label="${'Restock ' + s.name}">+ Restock</button>
+                    <button type="submit" name="direction" value="use" th:aria-label="${'Record use of ' + s.name}">- Use</button>
+                  </form>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="icon-btn" data-open="dlgSupply" th:aria-label="${'Edit ' + s.name}" title="Edit item"
+                            th:data-f-id="${s.id}" th:data-f-name="${s.name}" th:data-f-category="${s.category}" th:data-f-quantity="${s.quantity}"
+                            th:data-f-unit="${s.unit}" th:data-f-reorder-level="${s.reorderLevel}">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </button>
+                    <form th:action="@{/app/inventory/delete}" method="post" th:data-confirm="${'Remove ' + s.name + '?'}">
+                      <input type="hidden" name="id" th:value="${s.id}"/><input type="hidden" name="returnTo"/>
+                      <button class="icon-btn danger" type="submit" th:aria-label="${'Remove ' + s.name}" title="Remove item">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" th:if="${rows.empty}">
+            <strong th:text="${#strings.isEmpty(low) ? (#strings.isEmpty(q) ? 'No items yet' : 'No items match') : 'Nothing is low on stock'}">No items yet</strong>
+            <span th:text="${#strings.isEmpty(low) ? 'Add stock with New item.' : 'Every item is above its reorder level.'}"></span>
+          </div>
+        </div>
+        <div th:replace="~{fragments :: pager}"></div>
+      </section>
+    </main>
   </div>
 </div>
+
+<dialog class="dlg" id="dlgSupply" aria-labelledby="dlgSupplyTitle">
+  <form method="post" th:action="@{/app/inventory}" th:data-create="@{/app/inventory}" th:data-update="@{/app/inventory/update}">
+    <div class="dlg-head"><h2 id="dlgSupplyTitle" data-dlg-title data-add="New item" data-edit="Edit item">New item</h2></div>
+    <div class="dlg-body">
+      <input type="hidden" name="id"/><input type="hidden" name="returnTo"/>
+      <div class="field wide"><label for="sName">Item</label><input id="sName" name="name" required maxlength="120" placeholder="Pelitup muka"/></div>
+      <div class="field"><label for="sCat">Category</label><input id="sCat" name="category" required maxlength="60" list="catList" placeholder="PPE"/>
+        <datalist id="catList"><option value="PPE"></option><option value="Farmasi"></option><option value="Pertolongan cemas"></option><option value="Makmal"></option><option value="Lain-lain"></option></datalist></div>
+      <div class="field"><label for="sUnit">Unit</label><input id="sUnit" name="unit" required maxlength="20" value="pcs" placeholder="kotak"/></div>
+      <div class="field"><label for="sQty">Quantity now</label><input id="sQty" name="quantity" type="number" min="0" max="1000000" required value="0"/></div>
+      <div class="field"><label for="sReorder">Reorder when at or below</label><input id="sReorder" name="reorderLevel" type="number" min="0" max="1000000" required value="10"/></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-dlg-submit data-add="Add item">Add item</button>
+    </div>
+  </form>
+</dialog>
+<script th:replace="~{fragments :: app-scripts}"></script>
 </body>
 </html>

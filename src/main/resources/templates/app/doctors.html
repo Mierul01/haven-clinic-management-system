@@ -8,56 +8,90 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Doctors</h1>
-        <p>Your care team.</p>
+      <div class="app-top">
+        <div>
+          <h1>Doctors</h1>
+          <p>The care team. Doctors on leave are marked in the booking list.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-open="dlgDoctor">New doctor</button>
+        </div>
       </div>
-    </div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <section class="panel" style="margin-bottom:1rem">
-      <div class="panel-head"><h2>Add doctor</h2></div>
-      <div class="panel-body">
-        <form class="form-inline" th:action="@{/app/doctors}" method="post">
-          <div class="field"><label>Full name</label><input name="fullName" required placeholder="Dr. Ahmad Faizal"/></div>
-          <div class="field"><label>Specialty</label><input name="specialty" required placeholder="Pengamal Perubatan Am"/></div>
-          <div class="field"><label>Phone</label><input name="phone"/></div>
-          <div class="field"><label>Email</label><input name="email" type="email"/></div>
-          <div class="field"><label>Status</label>
-            <select name="status">
-              <option value="ACTIVE">Active</option>
-              <option value="ON_LEAVE">On Leave</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" type="submit">Add</button>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <section class="sheet">
+        <form class="toolbar" method="get" th:action="@{/app/doctors}" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Search name or specialty" aria-label="Search name or specialty"/>
+          </label>
+          <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+            <option value="ON_LEAVE" th:selected="${status == 'ON_LEAVE'}">On leave</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+          <a class="btn btn-ghost btn-sm" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status)}" th:href="@{/app/doctors}">Clear</a>
         </form>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Doctor roster</h2></div>
-      <div class="panel-body">
-        <table>
-          <thead><tr><th>Name</th><th>Specialty</th><th>Phone</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr th:each="d : ${doctors}">
-              <td th:text="${d.fullName}">Name</td>
-              <td th:text="${d.specialty}">Specialty</td>
-              <td th:text="${d.phone}">Phone</td>
-              <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(d.status)}" th:text="${#strings.replace(d.status, '_', ' ')}">Active</span></td>
-              <td>
-                <form th:action="@{/app/doctors/delete}" method="post">
-                  <input type="hidden" name="id" th:value="${d.id}"/>
-                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(doctors)}">No doctors yet.</p>
-      </div>
-    </section>
-  </main>
+        <div class="sheet-body">
+          <table th:unless="${rows.empty}">
+            <thead><tr><th>Doctor</th><th>Phone</th><th>Email</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr th:each="d : ${rows.content}">
+                <td><div class="who"><strong th:text="${d.fullName}">Dr</strong><small th:text="${d.specialty}">GP</small></div></td>
+                <td th:text="${d.phone} ?: '-'">phone</td>
+                <td th:text="${d.email} ?: '-'">email</td>
+                <td>
+                  <span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(d.status)}" th:text="${d.status == 'ON_LEAVE' ? 'On leave' : 'Active'}">Active</span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="icon-btn" data-open="dlgDoctor" th:aria-label="${'Edit ' + d.fullName}" th:title="${'Edit ' + d.fullName}"
+                            th:data-f-id="${d.id}" th:data-f-full-name="${d.fullName}" th:data-f-specialty="${d.specialty}"
+                            th:data-f-phone="${d.phone}" th:data-f-email="${d.email}" th:data-f-status="${d.status}">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </button>
+                    <form th:action="@{/app/doctors/delete}" method="post" th:data-confirm="${'Remove ' + d.fullName + '?'}"
+                          data-confirm-text="Doctors with appointments or prescriptions are kept. Set them to On leave instead.">
+                      <input type="hidden" name="id" th:value="${d.id}"/><input type="hidden" name="returnTo"/>
+                      <button class="icon-btn danger" type="submit" th:aria-label="${'Remove ' + d.fullName}" th:title="${'Remove ' + d.fullName}">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" th:if="${rows.empty}">
+            <strong th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'No doctors yet' : 'No doctors match'}">No doctors yet</strong>
+            <span th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'Add the care team with New doctor.' : 'Try another name or clear the filter.'}"></span>
+          </div>
+        </div>
+        <div th:replace="~{fragments :: pager}"></div>
+      </section>
+    </main>
   </div>
 </div>
+
+<dialog class="dlg" id="dlgDoctor" aria-labelledby="dlgDoctorTitle">
+  <form method="post" th:action="@{/app/doctors}" th:data-create="@{/app/doctors}" th:data-update="@{/app/doctors/update}">
+    <div class="dlg-head"><h2 id="dlgDoctorTitle" data-dlg-title data-add="New doctor" data-edit="Edit doctor">New doctor</h2></div>
+    <div class="dlg-body">
+      <input type="hidden" name="id"/><input type="hidden" name="returnTo"/>
+      <div class="field wide"><label for="dName">Full name</label><input id="dName" name="fullName" required maxlength="120" placeholder="Dr. "/></div>
+      <div class="field wide"><label for="dSpec">Specialty</label><input id="dSpec" name="specialty" required maxlength="80" placeholder="Pengamal Perubatan Am"/></div>
+      <div class="field"><label for="dPhone">Phone</label><input id="dPhone" name="phone" type="tel" maxlength="30"/></div>
+      <div class="field"><label for="dEmail">Email</label><input id="dEmail" name="email" type="email" maxlength="120"/></div>
+      <div class="field"><label for="dStatus">Status</label>
+        <select id="dStatus" name="status"><option value="ACTIVE">Active</option><option value="ON_LEAVE">On leave</option></select></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-dlg-submit data-add="Add doctor">Add doctor</button>
+    </div>
+  </form>
+</dialog>
+<script th:replace="~{fragments :: app-scripts}"></script>
 </body>
 </html>

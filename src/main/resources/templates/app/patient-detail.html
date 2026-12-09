@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${patient.fullName} + ' · Teduh')}"></head>
+<body>
+<div class="bg-atmosphere"></div>
+<div class="app-shell">
+  <div th:replace="~{fragments :: sidebar}"></div>
+  <div class="app-column">
+    <div th:replace="~{fragments :: topbar}"></div>
+    <main class="app-main">
+      <a class="back-link" th:href="@{/app/patients}">&larr; All patients</a>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <div class="detail">
+        <!-- Left: who the patient is, what they owe, what to do next -->
+        <aside class="sheet person">
+          <div class="person-top">
+            <span class="person-av" aria-hidden="true" th:text="${#strings.substring(patient.fullName, 0, 1)}">S</span>
+            <div>
+              <h2 th:text="${patient.fullName}">Siti Aminah binti Osman</h2>
+              <span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(patient.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(patient.status))}">Active</span>
+            </div>
+          </div>
+          <dl class="facts">
+            <dt>Age</dt><dd th:text="${patient.age != null ? patient.age + ' years' : 'Not set'}">34 years</dd>
+            <dt>Gender</dt><dd th:text="${patient.gender} ?: 'Not set'">Female</dd>
+            <dt>Blood type</dt><dd th:text="${patient.bloodType} ?: 'Not known'">A+</dd>
+            <dt>Phone</dt><dd th:text="${patient.phone} ?: 'Not set'">+60</dd>
+            <dt>Allergies</dt><dd th:classappend="${patient.allergies != null} ? 'alert-text'" th:text="${patient.allergies} ?: 'None recorded'">None</dd>
+            <dt>Last visit</dt><dd th:text="${patient.lastVisit != null ? #temporals.format(patient.lastVisit, 'd MMM yyyy') : 'No completed visit yet'}">-</dd>
+            <dt>Visits</dt><dd th:text="${visitCount}">4</dd>
+          </dl>
+          <p class="owed" th:classappend="${patientOutstanding.signum() == 0} ? 'clear'"
+             th:text="${patientOutstanding.signum() == 0 ? 'Nothing owed' : 'RM ' + #numbers.formatDecimal(patientOutstanding, 1, 'COMMA', 2, 'POINT') + ' still owed'}">Nothing owed</p>
+          <div class="person-actions">
+            <a class="btn btn-primary" th:href="@{/app/appointments(patientId=${patient.id}, when='upcoming')}">Book a visit</a>
+            <a class="btn btn-ghost" th:href="@{/app/prescriptions(patientId=${patient.id})}">Write a prescription</a>
+            <a class="btn btn-ghost" th:href="@{/app/billing(patientId=${patient.id})}">Create a bill</a>
+          </div>
+        </aside>
+
+        <!-- Right: history, newest first -->
+        <div>
+          <section class="sheet">
+            <div class="sheet-head"><h2>Visits <span class="count" th:text="${'latest ' + #lists.size(visits)}"></span></h2></div>
+            <div class="sheet-body">
+              <table th:unless="${#lists.isEmpty(visits)}">
+                <thead><tr><th>Date</th><th>Reason</th><th>Doctor</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr th:each="a : ${visits}">
+                    <td th:text="${#temporals.format(a.appointmentDate, 'd MMM yyyy') + ', ' + a.appointmentTime}">date</td>
+                    <td th:text="${a.reason}">reason</td>
+                    <td th:text="${a.doctor != null ? a.doctor.fullName : '-'}">doctor</td>
+                    <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(a.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(a.status, '_', ' ')))}">Scheduled</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="empty-state" th:if="${#lists.isEmpty(visits)}"><strong>No visits yet</strong>Book the first one from the left.</div>
+            </div>
+          </section>
+
+          <section class="sheet">
+            <div class="sheet-head"><h2>Prescriptions</h2></div>
+            <div class="sheet-body">
+              <table th:unless="${#lists.isEmpty(prescriptions)}">
+                <thead><tr><th>Medicine</th><th>Dose</th><th>Instructions</th><th>Doctor</th><th>Status</th><th><span class="sr-only">Print</span></th></tr></thead>
+                <tbody>
+                  <tr th:each="r : ${prescriptions}">
+                    <td><strong th:text="${r.medication}">Amoxicillin</strong></td>
+                    <td th:text="${r.dosage} ?: '-'">500mg</td>
+                    <td th:text="${r.instructions} ?: '-'">3x</td>
+                    <td th:text="${r.doctor != null ? r.doctor.fullName : '-'}">Dr</td>
+                    <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(r.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(r.status))}">Active</span></td>
+                    <td><div class="row-actions"><a class="icon-btn" th:href="@{/app/prescriptions/{id}/print(id=${r.id})}" target="_blank" rel="noopener" th:aria-label="${'Print ' + r.medication}" title="Print slip">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></a></div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="empty-state" th:if="${#lists.isEmpty(prescriptions)}"><strong>No prescriptions</strong>Nothing has been prescribed yet.</div>
+            </div>
+          </section>
+
+          <section class="sheet">
+            <div class="sheet-head"><h2>Bills</h2></div>
+            <div class="sheet-body">
+              <table th:unless="${#lists.isEmpty(bills)}">
+                <thead><tr><th>No.</th><th>Description</th><th class="num">Amount</th><th>Status</th><th><span class="sr-only">Print</span></th></tr></thead>
+                <tbody>
+                  <tr th:each="b : ${bills}">
+                    <td th:text="${b.number}">BILL-0001</td>
+                    <td th:text="${b.description}">desc</td>
+                    <td class="num" th:text="${'RM ' + #numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}">RM 80.00</td>
+                    <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(b.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(b.status))}">Paid</span></td>
+                    <td><div class="row-actions"><a class="icon-btn" th:href="@{/app/billing/{id}/print(id=${b.id})}" target="_blank" rel="noopener" th:aria-label="${'Print ' + b.number}" title="Print bill">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></a></div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="empty-state" th:if="${#lists.isEmpty(bills)}"><strong>No bills</strong>Nothing has been billed yet.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script th:replace="~{fragments :: app-scripts}"></script>
+</body>
+</html>

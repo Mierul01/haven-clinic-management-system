@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${bill.number} + ' · Teduh')}"></head>
+<body class="slip-page">
+<main>
+  <div class="slip-tools">
+    <a class="btn btn-ghost btn-sm" th:href="@{/app/billing}">Back to billing</a>
+    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print</button>
+  </div>
+  <article class="slip">
+    <header class="slip-head">
+      <div>
+        <h1 th:text="${#strings.isEmpty(currentUser.companyName) ? 'Clinic' : currentUser.companyName}">Klinik Teduh Kajang</h1>
+        <p>Bill / Bil</p>
+      </div>
+      <div class="slip-no">
+        <strong th:text="${bill.number}">BILL-0001</strong>
+        <span th:text="${bill.billDate != null ? #temporals.format(bill.billDate, 'd MMMM yyyy') : ''}">9 December 2026</span>
+      </div>
+    </header>
+    <div class="slip-meta">
+      <div><span>Patient</span><strong th:text="${bill.patient != null ? bill.patient.fullName : 'Walk-in'}">Siti</strong></div>
+      <div><span>Phone</span><strong th:text="${bill.patient != null and bill.patient.phone != null ? bill.patient.phone : '-'}">-</strong></div>
+      <div><span>Status</span><strong th:text="${#strings.capitalize(#strings.toLowerCase(bill.status))}">Paid</strong></div>
+    </div>
+    <table>
+      <thead><tr><th>Item</th><th class="num" style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr><td th:text="${bill.description}">Konsultasi</td><td style="text-align:right" th:text="${'RM ' + #numbers.formatDecimal(bill.amount, 1, 'COMMA', 2, 'POINT')}">RM 80.00</td></tr>
+        <tr class="total"><td>Total</td><td style="text-align:right" th:text="${'RM ' + #numbers.formatDecimal(bill.amount, 1, 'COMMA', 2, 'POINT')}">RM 80.00</td></tr>
+      </tbody>
+    </table>
+    <footer class="slip-foot">
+      <span th:text="${bill.status == 'PAID' ? 'Paid in full. Thank you.' : 'Please pay at the counter.'}">Thank you.</span>
+      <span>Printed from Teduh</span>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

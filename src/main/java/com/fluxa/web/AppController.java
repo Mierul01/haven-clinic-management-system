@@ -3,29 +3,30 @@ package com.fluxa.web;
 import com.fluxa.model.*;
 import com.fluxa.service.UserService;
 import com.fluxa.service.WorkspaceService;
+import org.springframework.data.domain.Page;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Controller
+@RequestMapping("/app")
 public class AppController {
 
     private final UserService userService;
-    private final WorkspaceService workspaceService;
+    private final WorkspaceService ws;
 
     public AppController(UserService userService, WorkspaceService workspaceService) {
         this.userService = userService;
-        this.workspaceService = workspaceService;
+        this.ws = workspaceService;
     }
 
     @ModelAttribute
@@ -33,7 +34,9 @@ public class AppController {
         if (authentication != null
                 && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken)) {
-            model.addAttribute("currentUser", userService.findByEmail(authentication.getName()));
+            User user = userService.findByEmail(authentication.getName());
+            model.addAttribute("currentUser", user);
+            model.addAttribute("navLowStock", ws.lowStockCount(user));
         }
     }
 
@@ -41,328 +44,446 @@ public class AppController {
         return userService.findByEmail(authentication.getName());
     }
 
-    @GetMapping("/app")
+    /** Back to the list the form was sent from (keeps search, filter and page), never outside the app. */
+    private static String back(String returnTo, String fallback) {
+        if (returnTo == null || returnTo.isBlank()) return "redirect:" + fallback;
+        String safe = FriendlyErrors.safeReturnPath(returnTo.startsWith("/") ? "http://local" + returnTo : returnTo);
+        return "redirect:" + safe;
+    }
+
+    /** Puts the page of rows and a base link for the pager, keeping the other filters. */
+    private static void list(Model model, String path, Page<?> rows, Map<String, Object> filters) {
+        model.addAttribute("rows", rows);
+        UriComponentsBuilder b = UriComponentsBuilder.fromPath(path);
+        filters.forEach((k, v) -> {
+            if (v != null && !String.valueOf(v).isBlank()) b.queryParam(k, v);
+        });
+        String base = b.encode().build().toUriString();
+        model.addAttribute("pagerBase", base + (base.contains("?") ? "&" : "?"));
+        filters.forEach(model::addAttribute);
+    }
+
+    private static Map<String, Object> filters(Object... kv) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) m.put((String) kv[i], kv[i + 1] == null ? "" : kv[i + 1]);
+        return m;
+    }
+
+    // ---------- dashboard ----------
+
+    @GetMapping
     public String dashboard(Authentication authentication, Model model) {
-        model.addAllAttributes(workspaceService.dashboard(current(authentication)));
+        model.addAllAttributes(ws.dashboard(current(authentication)));
         model.addAttribute("page", "dashboard");
         return "app/dashboard";
     }
 
-    @GetMapping("/app/patients")
-    public String patients(Authentication authentication, Model model) {
-        model.addAttribute("patients", workspaceService.patients(current(authentication)));
+    // ---------- patients ----------
+
+    @GetMapping("/patients")
+    public String patients(Authentication authentication, Model model,
+                           @RequestParam(required = false) String q,
+                           @RequestParam(required = false) String status,
+                           @RequestParam(defaultValue = "0") int page) {
+        User user = current(authentication);
+        list(model, "/app/patients", ws.searchPatients(user, q, status, page), filters("q", q, "status", status));
         model.addAttribute("page", "patients");
         return "app/patients";
     }
 
-    @PostMapping("/app/patients")
-    public String createPatient(Authentication authentication,
-                                @RequestParam String fullName,
-                                @RequestParam(required = false) Integer age,
-                                @RequestParam(required = false) String gender,
-                                @RequestParam(required = false) String phone,
-                                @RequestParam(required = false) String bloodType,
-                                @RequestParam(required = false) String allergies,
-                                @RequestParam(defaultValue = "ACTIVE") String status,
-                                RedirectAttributes ra) {
-        Patient patient = new Patient();
-        patient.setOwner(current(authentication));
-        patient.setFullName(fullName);
-        patient.setAge(age);
-        patient.setGender(gender);
-        patient.setPhone(phone);
-        patient.setBloodType(bloodType);
-        patient.setAllergies(allergies);
-        patient.setStatus(status);
-        workspaceService.savePatient(patient);
-        ra.addFlashAttribute("message", "Patient added");
-        return "redirect:/app/patients";
+    @GetMapping("/patients/{id}")
+    public String patientDetail(Authentication authentication, @PathVariable Long id, Model model) {
+        model.addAllAttributes(ws.patientDetail(id, current(authentication)));
+        model.addAttribute("page", "patients");
+        return "app/patient-detail";
     }
 
-    @PostMapping("/app/patients/delete")
-    public String deletePatient(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deletePatient(id, current(authentication));
-        ra.addFlashAttribute("message", "Patient removed");
-        return "redirect:/app/patients";
+    @PostMapping("/patients")
+    public String createPatient(Authentication authentication, @RequestParam String fullName,
+                                @RequestParam(required = false) Integer age, @RequestParam(required = false) String gender,
+                                @RequestParam(required = false) String phone, @RequestParam(required = false) String bloodType,
+                                @RequestParam(required = false) String allergies, @RequestParam(defaultValue = "ACTIVE") String status,
+                                @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        Patient p = new Patient();
+        p.setOwner(current(authentication));
+        fillPatient(p, fullName, age, gender, phone, bloodType, allergies, status);
+        ws.savePatient(p);
+        ra.addFlashAttribute("message", p.getFullName() + " added.");
+        return back(returnTo, "/app/patients");
     }
 
-    @GetMapping("/app/doctors")
-    public String doctors(Authentication authentication, Model model) {
-        model.addAttribute("doctors", workspaceService.doctors(current(authentication)));
+    @PostMapping("/patients/update")
+    public String updatePatient(Authentication authentication, @RequestParam Long id, @RequestParam String fullName,
+                                @RequestParam(required = false) Integer age, @RequestParam(required = false) String gender,
+                                @RequestParam(required = false) String phone, @RequestParam(required = false) String bloodType,
+                                @RequestParam(required = false) String allergies, @RequestParam(defaultValue = "ACTIVE") String status,
+                                @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        Patient p = ws.getPatient(id, current(authentication));
+        fillPatient(p, fullName, age, gender, phone, bloodType, allergies, status);
+        ws.savePatient(p);
+        ra.addFlashAttribute("message", p.getFullName() + " updated.");
+        return back(returnTo, "/app/patients");
+    }
+
+    private static void fillPatient(Patient p, String fullName, Integer age, String gender, String phone,
+                                    String bloodType, String allergies, String status) {
+        p.setFullName(fullName);
+        p.setAge(age);
+        p.setGender(gender);
+        p.setPhone(phone);
+        p.setBloodType(bloodType);
+        p.setAllergies(allergies);
+        p.setStatus(status);
+    }
+
+    @PostMapping("/patients/delete")
+    public String deletePatient(Authentication authentication, @RequestParam Long id,
+                                @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deletePatient(id, current(authentication));
+        ra.addFlashAttribute("message", "Patient removed.");
+        return back(returnTo, "/app/patients");
+    }
+
+    // ---------- doctors ----------
+
+    @GetMapping("/doctors")
+    public String doctors(Authentication authentication, Model model,
+                          @RequestParam(required = false) String q,
+                          @RequestParam(required = false) String status,
+                          @RequestParam(defaultValue = "0") int page) {
+        list(model, "/app/doctors", ws.searchDoctors(current(authentication), q, status, page), filters("q", q, "status", status));
         model.addAttribute("page", "doctors");
         return "app/doctors";
     }
 
-    @PostMapping("/app/doctors")
-    public String createDoctor(Authentication authentication,
-                               @RequestParam String fullName,
-                               @RequestParam String specialty,
-                               @RequestParam(required = false) String phone,
-                               @RequestParam(required = false) String email,
-                               @RequestParam(defaultValue = "ACTIVE") String status,
-                               RedirectAttributes ra) {
-        Doctor doctor = new Doctor();
-        doctor.setOwner(current(authentication));
-        doctor.setFullName(fullName);
-        doctor.setSpecialty(specialty);
-        doctor.setPhone(phone);
-        doctor.setEmail(email);
-        doctor.setStatus(status);
-        workspaceService.saveDoctor(doctor);
-        ra.addFlashAttribute("message", "Doctor added");
-        return "redirect:/app/doctors";
-    }
-
-    @PostMapping("/app/doctors/delete")
-    public String deleteDoctor(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deleteDoctor(id, current(authentication));
-        ra.addFlashAttribute("message", "Doctor removed");
-        return "redirect:/app/doctors";
-    }
-
-    @GetMapping("/app/appointments")
-    public String appointments(Authentication authentication, Model model) {
+    @PostMapping({"/doctors", "/doctors/update"})
+    public String saveDoctor(Authentication authentication, @RequestParam(required = false) Long id,
+                             @RequestParam String fullName, @RequestParam String specialty,
+                             @RequestParam(required = false) String phone, @RequestParam(required = false) String email,
+                             @RequestParam(defaultValue = "ACTIVE") String status,
+                             @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
         User user = current(authentication);
-        model.addAttribute("appointments", workspaceService.appointments(user));
-        model.addAttribute("patients", workspaceService.patients(user));
-        model.addAttribute("doctors", workspaceService.doctors(user));
+        Doctor d = id == null ? new Doctor() : ws.getDoctor(id, user);
+        if (id == null) d.setOwner(user);
+        d.setFullName(fullName);
+        d.setSpecialty(specialty);
+        d.setPhone(phone);
+        d.setEmail(email);
+        d.setStatus(status);
+        ws.saveDoctor(d);
+        ra.addFlashAttribute("message", d.getFullName() + (id == null ? " added." : " updated."));
+        return back(returnTo, "/app/doctors");
+    }
+
+    @PostMapping("/doctors/delete")
+    public String deleteDoctor(Authentication authentication, @RequestParam Long id,
+                               @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deleteDoctor(id, current(authentication));
+        ra.addFlashAttribute("message", "Doctor removed.");
+        return back(returnTo, "/app/doctors");
+    }
+
+    // ---------- appointments ----------
+
+    @GetMapping("/appointments")
+    public String appointments(Authentication authentication, Model model,
+                               @RequestParam(required = false) String q,
+                               @RequestParam(required = false) String status,
+                               @RequestParam(defaultValue = "today") String when,
+                               @RequestParam(defaultValue = "0") int page,
+                               @RequestParam(required = false) Long patientId) {
+        User user = current(authentication);
+        list(model, "/app/appointments", ws.searchAppointments(user, q, status, when, page),
+                filters("q", q, "status", status, "when", when));
+        model.addAttribute("patients", ws.patientOptions(user));
+        model.addAttribute("doctors", ws.doctorOptions(user));
+        model.addAttribute("selectedPatientId", patientId);
+        model.addAttribute("today", LocalDate.now());
         model.addAttribute("page", "appointments");
         return "app/appointments";
     }
 
-    @PostMapping("/app/appointments")
-    public String createAppointment(Authentication authentication,
-                                    @RequestParam String reason,
-                                    @RequestParam(required = false) Long patientId,
-                                    @RequestParam(required = false) Long doctorId,
-                                    @RequestParam(required = false) String appointmentDate,
-                                    @RequestParam(required = false) String appointmentTime,
-                                    @RequestParam(defaultValue = "SCHEDULED") String status,
-                                    RedirectAttributes ra) {
+    @PostMapping({"/appointments", "/appointments/update"})
+    public String saveAppointment(Authentication authentication, @RequestParam(required = false) Long id,
+                                  @RequestParam String reason, @RequestParam(required = false) Long patientId,
+                                  @RequestParam(required = false) Long doctorId,
+                                  @RequestParam(required = false) String appointmentDate,
+                                  @RequestParam(required = false) String appointmentTime,
+                                  @RequestParam(defaultValue = "SCHEDULED") String status,
+                                  @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
         User user = current(authentication);
-        Appointment appointment = new Appointment();
-        appointment.setOwner(user);
-        appointment.setReason(reason);
-        appointment.setStatus(status);
-        if (patientId != null) appointment.setPatient(workspaceService.getPatient(patientId, user));
-        if (doctorId != null) appointment.setDoctor(workspaceService.getDoctor(doctorId, user));
-        if (appointmentDate != null && !appointmentDate.isBlank()) {
-            appointment.setAppointmentDate(LocalDate.parse(appointmentDate));
-        }
-        if (appointmentTime != null && !appointmentTime.isBlank()) {
-            appointment.setAppointmentTime(LocalTime.parse(appointmentTime));
-        }
-        workspaceService.saveAppointment(appointment);
-        ra.addFlashAttribute("message", "Appointment booked");
-        return "redirect:/app/appointments";
+        Appointment a = id == null ? new Appointment() : ws.getAppointment(id, user);
+        if (id == null) a.setOwner(user);
+        a.setReason(reason);
+        a.setStatus(status);
+        a.setPatient(patientId == null ? null : ws.getPatient(patientId, user));
+        a.setDoctor(doctorId == null ? null : ws.getDoctor(doctorId, user));
+        if (appointmentDate != null && !appointmentDate.isBlank()) a.setAppointmentDate(LocalDate.parse(appointmentDate));
+        if (appointmentTime != null && !appointmentTime.isBlank()) a.setAppointmentTime(LocalTime.parse(appointmentTime));
+        ws.saveAppointment(a);
+        ra.addFlashAttribute("message", id == null ? "Appointment booked for " + a.getAppointmentDate() + " at " + a.getAppointmentTime() + "." : "Appointment updated.");
+        return back(returnTo, "/app/appointments");
     }
 
-    @PostMapping("/app/appointments/status")
-    public String updateAppointmentStatus(Authentication authentication,
-                                          @RequestParam Long id,
-                                          @RequestParam String status,
-                                          RedirectAttributes ra) {
-        Appointment appointment = workspaceService.getAppointment(id, current(authentication));
-        appointment.setStatus(status);
-        workspaceService.saveAppointment(appointment);
-        ra.addFlashAttribute("message", "Appointment updated");
-        return "redirect:/app/appointments";
+    @PostMapping("/appointments/status")
+    public String updateAppointmentStatus(Authentication authentication, @RequestParam Long id, @RequestParam String status,
+                                          @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        Appointment a = ws.changeAppointmentStatus(id, status, current(authentication));
+        String who = a.getPatient() != null ? a.getPatient().getFullName() : "The visit";
+        ra.addFlashAttribute("message", who + " is now " + a.getStatus().replace('_', ' ').toLowerCase() + ".");
+        return back(returnTo, "/app/appointments");
     }
 
-    @PostMapping("/app/appointments/delete")
-    public String deleteAppointment(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deleteAppointment(id, current(authentication));
-        ra.addFlashAttribute("message", "Appointment removed");
-        return "redirect:/app/appointments";
+    @PostMapping("/appointments/delete")
+    public String deleteAppointment(Authentication authentication, @RequestParam Long id,
+                                    @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deleteAppointment(id, current(authentication));
+        ra.addFlashAttribute("message", "Appointment removed.");
+        return back(returnTo, "/app/appointments");
     }
 
-    @GetMapping("/app/prescriptions")
-    public String prescriptions(Authentication authentication, Model model) {
+    // ---------- prescriptions ----------
+
+    @GetMapping("/prescriptions")
+    public String prescriptions(Authentication authentication, Model model,
+                                @RequestParam(required = false) String q,
+                                @RequestParam(required = false) String status,
+                                @RequestParam(defaultValue = "0") int page,
+                                @RequestParam(required = false) Long patientId) {
         User user = current(authentication);
-        model.addAttribute("prescriptions", workspaceService.prescriptions(user));
-        model.addAttribute("patients", workspaceService.patients(user));
-        model.addAttribute("doctors", workspaceService.doctors(user));
+        list(model, "/app/prescriptions", ws.searchPrescriptions(user, q, status, page), filters("q", q, "status", status));
+        model.addAttribute("patients", ws.patientOptions(user));
+        model.addAttribute("doctors", ws.doctorOptions(user));
+        model.addAttribute("selectedPatientId", patientId);
         model.addAttribute("page", "prescriptions");
         return "app/prescriptions";
     }
 
-    @PostMapping("/app/prescriptions")
-    public String createPrescription(Authentication authentication,
-                                     @RequestParam String medication,
-                                     @RequestParam(required = false) String dosage,
-                                     @RequestParam(required = false) String instructions,
-                                     @RequestParam(required = false) Long patientId,
-                                     @RequestParam(required = false) Long doctorId,
-                                     RedirectAttributes ra) {
+    @PostMapping({"/prescriptions", "/prescriptions/update"})
+    public String savePrescription(Authentication authentication, @RequestParam(required = false) Long id,
+                                   @RequestParam String medication, @RequestParam(required = false) String dosage,
+                                   @RequestParam(required = false) String instructions,
+                                   @RequestParam(required = false) Long patientId, @RequestParam(required = false) Long doctorId,
+                                   @RequestParam(defaultValue = "ACTIVE") String status,
+                                   @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
         User user = current(authentication);
-        Prescription prescription = new Prescription();
-        prescription.setOwner(user);
-        prescription.setMedication(medication);
-        prescription.setDosage(dosage);
-        prescription.setInstructions(instructions);
-        if (patientId != null) prescription.setPatient(workspaceService.getPatient(patientId, user));
-        if (doctorId != null) prescription.setDoctor(workspaceService.getDoctor(doctorId, user));
-        workspaceService.savePrescription(prescription);
-        ra.addFlashAttribute("message", "Prescription added");
-        return "redirect:/app/prescriptions";
+        Prescription r = id == null ? new Prescription() : ws.getPrescription(id, user);
+        if (id == null) r.setOwner(user);
+        r.setMedication(medication);
+        r.setDosage(dosage);
+        r.setInstructions(instructions);
+        r.setStatus(status);
+        r.setPatient(patientId == null ? null : ws.getPatient(patientId, user));
+        r.setDoctor(doctorId == null ? null : ws.getDoctor(doctorId, user));
+        ws.savePrescription(r);
+        ra.addFlashAttribute("message", r.getMedication() + (id == null ? " prescribed." : " updated."));
+        return back(returnTo, "/app/prescriptions");
     }
 
-    @PostMapping("/app/prescriptions/delete")
-    public String deletePrescription(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deletePrescription(id, current(authentication));
-        ra.addFlashAttribute("message", "Prescription removed");
-        return "redirect:/app/prescriptions";
+    @PostMapping("/prescriptions/delete")
+    public String deletePrescription(Authentication authentication, @RequestParam Long id,
+                                     @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deletePrescription(id, current(authentication));
+        ra.addFlashAttribute("message", "Prescription removed.");
+        return back(returnTo, "/app/prescriptions");
     }
 
-    @GetMapping("/app/billing")
-    public String billing(Authentication authentication, Model model) {
+    @GetMapping("/prescriptions/{id}/print")
+    public String printPrescription(Authentication authentication, @PathVariable Long id, Model model) {
+        model.addAttribute("rx", ws.getPrescription(id, current(authentication)));
+        return "app/print-prescription";
+    }
+
+    // ---------- billing ----------
+
+    @GetMapping("/billing")
+    public String billing(Authentication authentication, Model model,
+                          @RequestParam(required = false) String q,
+                          @RequestParam(required = false) String status,
+                          @RequestParam(defaultValue = "0") int page,
+                          @RequestParam(required = false) Long patientId) {
         User user = current(authentication);
-        model.addAttribute("bills", workspaceService.bills(user));
-        model.addAttribute("patients", workspaceService.patients(user));
-        model.addAttribute("nextNumber", workspaceService.nextBillNumber(user));
-        model.addAttribute("paidTotal", workspaceService.paidTotal(user));
-        model.addAttribute("outstandingTotal", workspaceService.outstandingTotal(user));
+        list(model, "/app/billing", ws.searchBills(user, q, status, page), filters("q", q, "status", status));
+        model.addAllAttributes(ws.dashboard(user));
+        model.addAttribute("patients", ws.patientOptions(user));
+        model.addAttribute("nextNumber", ws.nextBillNumber(user));
+        model.addAttribute("selectedPatientId", patientId);
         model.addAttribute("page", "billing");
         return "app/billing";
     }
 
-    @PostMapping("/app/billing")
-    public String createBill(Authentication authentication,
-                             @RequestParam String description,
-                             @RequestParam String amount,
-                             @RequestParam String status,
-                             @RequestParam(required = false) Long patientId,
-                             RedirectAttributes ra) {
+    @PostMapping({"/billing", "/billing/update"})
+    public String saveBill(Authentication authentication, @RequestParam(required = false) Long id,
+                           @RequestParam String description, @RequestParam String amount,
+                           @RequestParam(defaultValue = "PENDING") String status,
+                           @RequestParam(required = false) Long patientId,
+                           @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
         User user = current(authentication);
-        Bill bill = new Bill();
-        bill.setOwner(user);
-        bill.setNumber(workspaceService.nextBillNumber(user));
-        bill.setDescription(description);
-        bill.setAmount(new BigDecimal(amount));
-        bill.setStatus(status);
-        if (patientId != null) bill.setPatient(workspaceService.getPatient(patientId, user));
-        workspaceService.saveBill(bill);
-        ra.addFlashAttribute("message", "Bill created");
-        return "redirect:/app/billing";
+        Bill b = id == null ? new Bill() : ws.getBill(id, user);
+        if (id == null) b.setOwner(user);
+        b.setDescription(description);
+        b.setAmount(WorkspaceService.parseAmount(amount));
+        b.setStatus(status);
+        b.setPatient(patientId == null ? null : ws.getPatient(patientId, user));
+        ws.saveBill(b);
+        ra.addFlashAttribute("message", b.getNumber() + (id == null ? " created." : " updated."));
+        return back(returnTo, "/app/billing");
     }
 
-    @PostMapping("/app/billing/status")
-    public String updateBillStatus(Authentication authentication,
-                                   @RequestParam Long id,
-                                   @RequestParam String status,
-                                   RedirectAttributes ra) {
-        Bill bill = workspaceService.getBill(id, current(authentication));
-        bill.setStatus(status);
-        workspaceService.saveBill(bill);
-        ra.addFlashAttribute("message", "Bill updated");
-        return "redirect:/app/billing";
+    @PostMapping("/billing/status")
+    public String updateBillStatus(Authentication authentication, @RequestParam Long id, @RequestParam String status,
+                                   @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        Bill b = ws.changeBillStatus(id, status, current(authentication));
+        ra.addFlashAttribute("message", b.getNumber() + " marked " + b.getStatus().toLowerCase() + ".");
+        return back(returnTo, "/app/billing");
     }
 
-    @PostMapping("/app/billing/delete")
-    public String deleteBill(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deleteBill(id, current(authentication));
-        ra.addFlashAttribute("message", "Bill removed");
-        return "redirect:/app/billing";
+    @PostMapping("/billing/delete")
+    public String deleteBill(Authentication authentication, @RequestParam Long id,
+                             @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deleteBill(id, current(authentication));
+        ra.addFlashAttribute("message", "Bill removed.");
+        return back(returnTo, "/app/billing");
     }
 
-    @GetMapping("/app/rooms")
-    public String rooms(Authentication authentication, Model model) {
-        model.addAttribute("rooms", workspaceService.rooms(current(authentication)));
+    @GetMapping("/billing/{id}/print")
+    public String printBill(Authentication authentication, @PathVariable Long id, Model model) {
+        model.addAttribute("bill", ws.getBill(id, current(authentication)));
+        return "app/print-bill";
+    }
+
+    // ---------- rooms ----------
+
+    @GetMapping("/rooms")
+    public String rooms(Authentication authentication, Model model,
+                        @RequestParam(required = false) String q,
+                        @RequestParam(required = false) String status,
+                        @RequestParam(required = false) String type,
+                        @RequestParam(defaultValue = "0") int page) {
+        User user = current(authentication);
+        list(model, "/app/rooms", ws.searchRooms(user, q, status, type, page), filters("q", q, "status", status, "type", type));
+        model.addAllAttributes(ws.dashboard(user));
         model.addAttribute("page", "rooms");
         return "app/rooms";
     }
 
-    @PostMapping("/app/rooms")
-    public String createRoom(Authentication authentication,
-                             @RequestParam String name,
-                             @RequestParam String type,
-                             @RequestParam(defaultValue = "AVAILABLE") String status,
-                             @RequestParam(defaultValue = "1") Integer capacity,
-                             RedirectAttributes ra) {
-        Room room = new Room();
-        room.setOwner(current(authentication));
-        room.setName(name);
-        room.setType(type);
-        room.setStatus(status);
-        room.setCapacity(capacity);
-        workspaceService.saveRoom(room);
-        ra.addFlashAttribute("message", "Room added");
-        return "redirect:/app/rooms";
+    @PostMapping({"/rooms", "/rooms/update"})
+    public String saveRoom(Authentication authentication, @RequestParam(required = false) Long id,
+                           @RequestParam String name, @RequestParam String type,
+                           @RequestParam(defaultValue = "AVAILABLE") String status,
+                           @RequestParam(defaultValue = "1") Integer capacity,
+                           @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        User user = current(authentication);
+        Room r = id == null ? new Room() : ws.getRoom(id, user);
+        if (id == null) r.setOwner(user);
+        r.setName(name);
+        r.setType(type);
+        r.setStatus(status);
+        r.setCapacity(capacity);
+        ws.saveRoom(r);
+        ra.addFlashAttribute("message", r.getName() + (id == null ? " added." : " updated."));
+        return back(returnTo, "/app/rooms");
     }
 
-    @PostMapping("/app/rooms/status")
-    public String updateRoomStatus(Authentication authentication,
-                                   @RequestParam Long id,
-                                   @RequestParam String status,
-                                   RedirectAttributes ra) {
-        Room room = workspaceService.getRoom(id, current(authentication));
-        room.setStatus(status);
-        workspaceService.saveRoom(room);
-        ra.addFlashAttribute("message", "Room updated");
-        return "redirect:/app/rooms";
+    @PostMapping("/rooms/status")
+    public String updateRoomStatus(Authentication authentication, @RequestParam Long id, @RequestParam String status,
+                                   @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        Room r = ws.changeRoomStatus(id, status, current(authentication));
+        ra.addFlashAttribute("message", r.getName() + " is now " + r.getStatus().toLowerCase() + ".");
+        return back(returnTo, "/app/rooms");
     }
 
-    @PostMapping("/app/rooms/delete")
-    public String deleteRoom(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deleteRoom(id, current(authentication));
-        ra.addFlashAttribute("message", "Room removed");
-        return "redirect:/app/rooms";
+    @PostMapping("/rooms/delete")
+    public String deleteRoom(Authentication authentication, @RequestParam Long id,
+                             @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deleteRoom(id, current(authentication));
+        ra.addFlashAttribute("message", "Room removed.");
+        return back(returnTo, "/app/rooms");
     }
 
-    @GetMapping("/app/inventory")
-    public String inventory(Authentication authentication, Model model) {
-        model.addAttribute("supplies", workspaceService.supplies(current(authentication)));
+    // ---------- inventory ----------
+
+    @GetMapping("/inventory")
+    public String inventory(Authentication authentication, Model model,
+                            @RequestParam(required = false) String q,
+                            @RequestParam(defaultValue = "false") boolean low,
+                            @RequestParam(defaultValue = "0") int page) {
+        User user = current(authentication);
+        list(model, "/app/inventory", ws.searchSupplies(user, q, low, page), filters("q", q, "low", low ? "true" : ""));
+        model.addAllAttributes(ws.dashboard(user));
         model.addAttribute("page", "inventory");
         return "app/inventory";
     }
 
-    @PostMapping("/app/inventory")
-    public String createSupply(Authentication authentication,
-                               @RequestParam String name,
-                               @RequestParam String category,
-                               @RequestParam Integer quantity,
-                               @RequestParam(defaultValue = "pcs") String unit,
-                               @RequestParam(defaultValue = "10") Integer reorderLevel,
-                               RedirectAttributes ra) {
-        Supply supply = new Supply();
-        supply.setOwner(current(authentication));
-        supply.setName(name);
-        supply.setCategory(category);
-        supply.setQuantity(quantity);
-        supply.setUnit(unit);
-        supply.setReorderLevel(reorderLevel);
-        workspaceService.saveSupply(supply);
-        ra.addFlashAttribute("message", "Supply added");
-        return "redirect:/app/inventory";
+    @PostMapping({"/inventory", "/inventory/update"})
+    public String saveSupply(Authentication authentication, @RequestParam(required = false) Long id,
+                             @RequestParam String name, @RequestParam String category,
+                             @RequestParam Integer quantity, @RequestParam(defaultValue = "pcs") String unit,
+                             @RequestParam(defaultValue = "10") Integer reorderLevel,
+                             @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        User user = current(authentication);
+        Supply s = id == null ? new Supply() : ws.getSupply(id, user);
+        if (id == null) s.setOwner(user);
+        s.setName(name);
+        s.setCategory(category);
+        s.setQuantity(quantity);
+        s.setUnit(unit);
+        s.setReorderLevel(reorderLevel);
+        ws.saveSupply(s);
+        ra.addFlashAttribute("message", s.getName() + (id == null ? " added." : " updated."));
+        return back(returnTo, "/app/inventory");
     }
 
-    @PostMapping("/app/inventory/delete")
-    public String deleteSupply(Authentication authentication, @RequestParam Long id, RedirectAttributes ra) {
-        workspaceService.deleteSupply(id, current(authentication));
-        ra.addFlashAttribute("message", "Supply removed");
-        return "redirect:/app/inventory";
+    @PostMapping("/inventory/adjust")
+    public String adjustSupply(Authentication authentication, @RequestParam Long id, @RequestParam Integer amount,
+                               @RequestParam String direction,
+                               @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        if (amount == null || amount <= 0) throw new IllegalArgumentException("Enter a number above 0.");
+        int change = "use".equals(direction) ? -amount : amount;
+        Supply s = ws.adjustStock(id, change, current(authentication));
+        ra.addFlashAttribute("message", s.getName() + ": " + s.getQuantity() + " " + s.getUnit() + " left.");
+        return back(returnTo, "/app/inventory");
     }
 
-    @GetMapping("/app/reports")
+    @PostMapping("/inventory/delete")
+    public String deleteSupply(Authentication authentication, @RequestParam Long id,
+                               @RequestParam(required = false) String returnTo, RedirectAttributes ra) {
+        ws.deleteSupply(id, current(authentication));
+        ra.addFlashAttribute("message", "Item removed.");
+        return back(returnTo, "/app/inventory");
+    }
+
+    // ---------- reports ----------
+
+    @GetMapping("/reports")
     public String reports(Authentication authentication, Model model) {
-        model.addAllAttributes(workspaceService.dashboard(current(authentication)));
+        model.addAllAttributes(ws.reports(current(authentication)));
         model.addAttribute("page", "reports");
         return "app/reports";
     }
 
-    @GetMapping("/app/settings")
+    // ---------- profile ----------
+
+    @GetMapping("/settings")
     public String settings(Model model) {
         model.addAttribute("page", "settings");
         return "app/settings";
     }
 
-    @PostMapping("/app/settings")
-    public String updateSettings(Authentication authentication,
-                                 @RequestParam String fullName,
-                                 @RequestParam(required = false) String companyName,
-                                 RedirectAttributes ra) {
+    @PostMapping("/settings")
+    public String updateSettings(Authentication authentication, @RequestParam String fullName,
+                                 @RequestParam(required = false) String companyName, RedirectAttributes ra) {
         userService.updateProfile(current(authentication), fullName, companyName);
-        ra.addFlashAttribute("message", "Clinic profile updated");
+        ra.addFlashAttribute("message", "Clinic profile updated.");
+        return "redirect:/app/settings";
+    }
+
+    @PostMapping("/settings/password")
+    public String changePassword(Authentication authentication, @RequestParam String currentPassword,
+                                 @RequestParam String newPassword, @RequestParam String confirmPassword,
+                                 RedirectAttributes ra) {
+        userService.changePassword(current(authentication), currentPassword, newPassword, confirmPassword);
+        ra.addFlashAttribute("message", "Password changed.");
         return "redirect:/app/settings";
     }
 }

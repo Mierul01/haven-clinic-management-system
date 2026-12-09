@@ -8,72 +8,127 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Rooms</h1>
-        <p>Consultation rooms, wards, and lab spaces.</p>
+      <div class="app-top">
+        <div>
+          <h1>Rooms</h1>
+          <p>Which rooms are free right now. Change a status straight from the list.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-open="dlgRoom">New room</button>
+        </div>
       </div>
-    </div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <section class="panel" style="margin-bottom:1rem">
-      <div class="panel-head"><h2>Add room</h2></div>
-      <div class="panel-body">
-        <form class="form-inline" th:action="@{/app/rooms}" method="post">
-          <div class="field"><label>Name</label><input name="name" required placeholder="Bilik Rundingan 1"/></div>
-          <div class="field"><label>Type</label>
-            <select name="type">
-              <option value="CONSULTATION">Consultation</option>
-              <option value="WARD">Ward</option>
-              <option value="ICU">ICU</option>
-              <option value="LAB">Lab</option>
-            </select>
-          </div>
-          <div class="field"><label>Status</label>
-            <select name="status">
-              <option value="AVAILABLE">Available</option>
-              <option value="OCCUPIED">Occupied</option>
-              <option value="MAINTENANCE">Maintenance</option>
-            </select>
-          </div>
-          <div class="field"><label>Capacity</label><input name="capacity" type="number" min="1" value="1"/></div>
-          <button class="btn btn-primary" type="submit">Add</button>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <div class="tiles">
+        <div class="tile">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Available</span><span class="tile-value" th:text="${availableRooms}">3</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (roomCount == 0 ? 0 : availableRooms * 100 / roomCount) + '%'}"></i></div><span class="tile-sub" th:text="${'of ' + roomCount + ' rooms'}">of 4 rooms</span></div>
+        </div>
+        <div class="tile rose">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19.5c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <span class="tile-label">Occupied</span><span class="tile-value" th:text="${occupiedRooms}">1</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (roomCount == 0 ? 0 : occupiedRooms * 100 / roomCount) + '%'}"></i></div><span class="tile-sub">In use now</span></div>
+        </div>
+        <div class="tile amber">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Maintenance</span><span class="tile-value" th:text="${maintenanceRooms}">0</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (roomCount == 0 ? 0 : maintenanceRooms * 100 / roomCount) + '%'}"></i></div><span class="tile-sub">Not bookable</span></div>
+        </div>
+        <div class="tile sky">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V7.5L12 4l8 3.5V19" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 19v-5h6v5M4 19h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">All rooms</span><span class="tile-value" th:text="${roomCount}">4</span>
+          <div class="tile-foot"><span class="tile-sub">Consultation, ward, ICU and lab</span></div>
+        </div>
+      </div>
+
+      <section class="sheet">
+        <form class="toolbar" method="get" th:action="@{/app/rooms}" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Search room name" aria-label="Search room name"/>
+          </label>
+          <select name="type" aria-label="Filter by type" onchange="this.form.submit()">
+            <option value="">All types</option>
+            <option value="CONSULTATION" th:selected="${type == 'CONSULTATION'}">Consultation</option>
+            <option value="WARD" th:selected="${type == 'WARD'}">Ward</option>
+            <option value="ICU" th:selected="${type == 'ICU'}">ICU</option>
+            <option value="LAB" th:selected="${type == 'LAB'}">Lab</option>
+          </select>
+          <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            <option value="AVAILABLE" th:selected="${status == 'AVAILABLE'}">Available</option>
+            <option value="OCCUPIED" th:selected="${status == 'OCCUPIED'}">Occupied</option>
+            <option value="MAINTENANCE" th:selected="${status == 'MAINTENANCE'}">Maintenance</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+          <a class="btn btn-ghost btn-sm" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status) or !#strings.isEmpty(type)}" th:href="@{/app/rooms}">Clear</a>
         </form>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Room board</h2></div>
-      <div class="panel-body">
-        <table>
-          <thead><tr><th>Room</th><th>Type</th><th>Capacity</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr th:each="r : ${rooms}">
-              <td th:text="${r.name}">Name</td>
-              <td th:text="${#strings.replace(r.type, '_', ' ')}">Type</td>
-              <td th:text="${r.capacity}">1</td>
-              <td>
-                <form th:action="@{/app/rooms/status}" method="post">
-                  <input type="hidden" name="id" th:value="${r.id}"/>
-                  <select name="status" onchange="this.form.submit()">
-                    <option value="AVAILABLE" th:selected="${r.status=='AVAILABLE'}">Available</option>
-                    <option value="OCCUPIED" th:selected="${r.status=='OCCUPIED'}">Occupied</option>
-                    <option value="MAINTENANCE" th:selected="${r.status=='MAINTENANCE'}">Maintenance</option>
-                  </select>
-                </form>
-              </td>
-              <td>
-                <form th:action="@{/app/rooms/delete}" method="post">
-                  <input type="hidden" name="id" th:value="${r.id}"/>
-                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(rooms)}">No rooms yet.</p>
-      </div>
-    </section>
-  </main>
+        <div class="sheet-body">
+          <table th:unless="${rows.empty}">
+            <thead><tr><th>Room</th><th>Type</th><th class="num">Beds / capacity</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr th:each="r : ${rows.content}">
+                <td><strong th:text="${r.name}">Bilik</strong></td>
+                <td th:text="${r.type == 'ICU' ? 'ICU' : #strings.capitalize(#strings.toLowerCase(r.type))}">Consultation</td>
+                <td class="num" th:text="${r.capacity}">1</td>
+                <td>
+                  <form th:action="@{/app/rooms/status}" method="post">
+                    <input type="hidden" name="id" th:value="${r.id}"/><input type="hidden" name="returnTo"/>
+                    <select name="status" class="status-select" th:classappend="'s-' + ${#strings.toLowerCase(r.status)}" onchange="this.form.submit()"
+                            th:aria-label="${'Status for ' + r.name}">
+                      <option value="AVAILABLE" th:selected="${r.status=='AVAILABLE'}">Available</option>
+                      <option value="OCCUPIED" th:selected="${r.status=='OCCUPIED'}">Occupied</option>
+                      <option value="MAINTENANCE" th:selected="${r.status=='MAINTENANCE'}">Maintenance</option>
+                    </select>
+                  </form>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="icon-btn" data-open="dlgRoom" th:aria-label="${'Edit ' + r.name}" title="Edit room"
+                            th:data-f-id="${r.id}" th:data-f-name="${r.name}" th:data-f-type="${r.type}" th:data-f-status="${r.status}" th:data-f-capacity="${r.capacity}">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </button>
+                    <form th:action="@{/app/rooms/delete}" method="post" th:data-confirm="${'Remove ' + r.name + '?'}">
+                      <input type="hidden" name="id" th:value="${r.id}"/><input type="hidden" name="returnTo"/>
+                      <button class="icon-btn danger" type="submit" th:aria-label="${'Remove ' + r.name}" title="Remove room">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" th:if="${rows.empty}">
+            <strong th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) and #strings.isEmpty(type) ? 'No rooms yet' : 'No rooms match'}">No rooms yet</strong>
+            <span>Add one with New room.</span>
+          </div>
+        </div>
+        <div th:replace="~{fragments :: pager}"></div>
+      </section>
+    </main>
   </div>
 </div>
+
+<dialog class="dlg" id="dlgRoom" aria-labelledby="dlgRoomTitle">
+  <form method="post" th:action="@{/app/rooms}" th:data-create="@{/app/rooms}" th:data-update="@{/app/rooms/update}">
+    <div class="dlg-head"><h2 id="dlgRoomTitle" data-dlg-title data-add="New room" data-edit="Edit room">New room</h2></div>
+    <div class="dlg-body">
+      <input type="hidden" name="id"/><input type="hidden" name="returnTo"/>
+      <div class="field wide"><label for="rmName">Room name</label><input id="rmName" name="name" required maxlength="80" placeholder="Bilik Rundingan 3"/></div>
+      <div class="field"><label for="rmType">Type</label>
+        <select id="rmType" name="type"><option value="CONSULTATION">Consultation</option><option value="WARD">Ward</option><option value="ICU">ICU</option><option value="LAB">Lab</option></select></div>
+      <div class="field"><label for="rmCap">Beds / capacity</label><input id="rmCap" name="capacity" type="number" min="1" max="500" value="1" required/></div>
+      <div class="field"><label for="rmStatus">Status</label>
+        <select id="rmStatus" name="status"><option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="MAINTENANCE">Maintenance</option></select></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-dlg-submit data-add="Add room">Add room</button>
+    </div>
+  </form>
+</dialog>
+<script th:replace="~{fragments :: app-scripts}"></script>
 </body>
 </html>

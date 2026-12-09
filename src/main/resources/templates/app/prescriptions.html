@@ -8,56 +8,120 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Prescriptions</h1>
-        <p>Clear medication guidance for patients.</p>
+      <div class="app-top">
+        <div>
+          <h1>Prescriptions</h1>
+          <p>Medicine, dose and how to take it. Print a slip for the patient or the dispensary.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-open="dlgRx" id="rxBtn" th:data-f-patient-id="${selectedPatientId}">New prescription</button>
+        </div>
       </div>
-    </div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <section class="panel" style="margin-bottom:1rem">
-      <div class="panel-head"><h2>New prescription</h2></div>
-      <div class="panel-body">
-        <form class="form-inline" th:action="@{/app/prescriptions}" method="post">
-          <div class="field"><label>Medication</label><input name="medication" required/></div>
-          <div class="field"><label>Dosage</label><input name="dosage" placeholder="500mg"/></div>
-          <div class="field"><label>Instructions</label><input name="instructions" placeholder="After meals"/></div>
-          <div class="field"><label>Patient</label>
-            <select name="patientId"><option value="">—</option><option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.fullName}"></option></select>
-          </div>
-          <div class="field"><label>Doctor</label>
-            <select name="doctorId"><option value="">—</option><option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName}"></option></select>
-          </div>
-          <button class="btn btn-primary" type="submit">Save</button>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <section class="sheet">
+        <form class="toolbar" method="get" th:action="@{/app/prescriptions}" role="search">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Search medicine, patient or doctor" aria-label="Search medicine, patient or doctor"/>
+          </label>
+          <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+            <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Completed</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+          <a class="btn btn-ghost btn-sm" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status)}" th:href="@{/app/prescriptions}">Clear</a>
         </form>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Prescription list</h2></div>
-      <div class="panel-body">
-        <table>
-          <thead><tr><th>Medication</th><th>Patient</th><th>Doctor</th><th>Dosage</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr th:each="rx : ${prescriptions}">
-              <td th:text="${rx.medication}">Med</td>
-              <td th:text="${rx.patient != null ? rx.patient.fullName : '—'}">Patient</td>
-              <td th:text="${rx.doctor != null ? rx.doctor.fullName : '—'}">Doctor</td>
-              <td th:text="${rx.dosage}">Dose</td>
-              <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(rx.status)}" th:text="${#strings.replace(rx.status, '_', ' ')}">Active</span></td>
-              <td>
-                <form th:action="@{/app/prescriptions/delete}" method="post">
-                  <input type="hidden" name="id" th:value="${rx.id}"/>
-                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(prescriptions)}">No prescriptions yet.</p>
-      </div>
-    </section>
-  </main>
+        <div class="sheet-body">
+          <table th:unless="${rows.empty}">
+            <thead><tr><th>Medicine</th><th>Patient</th><th>Doctor</th><th>Instructions</th><th>Date</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr th:each="r : ${rows.content}">
+                <td><div class="who"><strong th:text="${r.medication}">Amoxicillin</strong><small th:text="${r.dosage} ?: 'No dose set'">500mg</small></div></td>
+                <td>
+                  <a th:if="${r.patient != null}" th:href="@{/app/patients/{id}(id=${r.patient.id})}" th:text="${r.patient.fullName}" style="font-weight:700">Name</a>
+                  <span th:if="${r.patient == null}">-</span>
+                </td>
+                <td th:text="${r.doctor != null ? r.doctor.fullName : '-'}">Doctor</td>
+                <td th:text="${r.instructions} ?: '-'">Instructions</td>
+                <td th:text="${r.prescribedDate != null ? #temporals.format(r.prescribedDate, 'd MMM yyyy') : '-'}">date</td>
+                <td>
+                  <form th:action="@{/app/prescriptions/update}" method="post">
+                    <input type="hidden" name="id" th:value="${r.id}"/><input type="hidden" name="returnTo"/>
+                    <input type="hidden" name="medication" th:value="${r.medication}"/>
+                    <input type="hidden" name="dosage" th:value="${r.dosage}"/>
+                    <input type="hidden" name="instructions" th:value="${r.instructions}"/>
+                    <input type="hidden" name="patientId" th:value="${r.patient != null ? r.patient.id : ''}"/>
+                    <input type="hidden" name="doctorId" th:value="${r.doctor != null ? r.doctor.id : ''}"/>
+                    <select name="status" class="status-select" th:classappend="'s-' + ${#strings.toLowerCase(r.status)}" onchange="this.form.submit()"
+                            th:aria-label="${'Status for ' + r.medication}">
+                      <option value="ACTIVE" th:selected="${r.status == 'ACTIVE'}">Active</option>
+                      <option value="COMPLETED" th:selected="${r.status == 'COMPLETED'}">Completed</option>
+                    </select>
+                  </form>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <a class="icon-btn" th:href="@{/app/prescriptions/{id}/print(id=${r.id})}" target="_blank" rel="noopener" th:aria-label="${'Print slip for ' + r.medication}" title="Print slip">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                    </a>
+                    <button type="button" class="icon-btn" data-open="dlgRx" th:aria-label="${'Edit ' + r.medication}" title="Edit prescription"
+                            th:data-f-id="${r.id}" th:data-f-medication="${r.medication}" th:data-f-dosage="${r.dosage}" th:data-f-instructions="${r.instructions}"
+                            th:data-f-patient-id="${r.patient != null ? r.patient.id : ''}" th:data-f-doctor-id="${r.doctor != null ? r.doctor.id : ''}" th:data-f-status="${r.status}">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </button>
+                    <form th:action="@{/app/prescriptions/delete}" method="post" th:data-confirm="${'Remove ' + r.medication + '?'}">
+                      <input type="hidden" name="id" th:value="${r.id}"/><input type="hidden" name="returnTo"/>
+                      <button class="icon-btn danger" type="submit" th:aria-label="${'Remove ' + r.medication}" title="Remove prescription">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" th:if="${rows.empty}">
+            <strong th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'No prescriptions yet' : 'No prescriptions match'}">No prescriptions yet</strong>
+            <span>Write one with New prescription.</span>
+          </div>
+        </div>
+        <div th:replace="~{fragments :: pager}"></div>
+      </section>
+    </main>
   </div>
 </div>
+
+<dialog class="dlg" id="dlgRx" aria-labelledby="dlgRxTitle">
+  <form method="post" th:action="@{/app/prescriptions}" th:data-create="@{/app/prescriptions}" th:data-update="@{/app/prescriptions/update}">
+    <div class="dlg-head"><h2 id="dlgRxTitle" data-dlg-title data-add="New prescription" data-edit="Edit prescription">New prescription</h2></div>
+    <div class="dlg-body">
+      <input type="hidden" name="id"/><input type="hidden" name="returnTo"/>
+      <div class="field wide"><label for="rPatient">Patient</label>
+        <select id="rPatient" name="patientId" required>
+          <option value="">Choose a patient</option>
+          <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.fullName + (p.allergies != null ? ' · allergy: ' + p.allergies : '')}"></option>
+        </select>
+      </div>
+      <div class="field"><label for="rMed">Medicine</label><input id="rMed" name="medication" required maxlength="120" placeholder="Paracetamol"/></div>
+      <div class="field"><label for="rDose">Dose</label><input id="rDose" name="dosage" maxlength="60" placeholder="500mg"/></div>
+      <div class="field wide"><label for="rInstr">How to take it</label><textarea id="rInstr" name="instructions" maxlength="240" placeholder="3 kali sehari selepas makan"></textarea></div>
+      <div class="field"><label for="rDoctor">Doctor</label>
+        <select id="rDoctor" name="doctorId">
+          <option value="">Not set</option>
+          <option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName}"></option>
+        </select></div>
+      <div class="field"><label for="rStatus">Status</label>
+        <select id="rStatus" name="status"><option value="ACTIVE">Active</option><option value="COMPLETED">Completed</option></select></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-dlg-submit data-add="Save prescription">Save prescription</button>
+    </div>
+  </form>
+</dialog>
+<script th:replace="~{fragments :: app-scripts}"></script>
+<script th:if="${selectedPatientId != null}">document.getElementById('rxBtn').click();</script>
 </body>
 </html>

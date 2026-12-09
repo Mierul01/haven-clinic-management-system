@@ -8,66 +8,134 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Appointments</h1>
-        <p>Keep the day’s visits clear and kind.</p>
+      <div class="app-top">
+        <div>
+          <h1>Appointments</h1>
+          <p>Book visits, check patients in and close them when the doctor is done.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-open="dlgAppt" id="bookBtn"
+                  th:data-f-patient-id="${selectedPatientId}" th:data-f-appointment-date="${today}">Book appointment</button>
+        </div>
       </div>
-    </div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <section class="panel" style="margin-bottom:1rem">
-      <div class="panel-head"><h2>Book appointment</h2></div>
-      <div class="panel-body">
-        <form class="form-inline" th:action="@{/app/appointments}" method="post">
-          <div class="field"><label>Reason</label><input name="reason" required placeholder="General checkup"/></div>
-          <div class="field"><label>Patient</label>
-            <select name="patientId"><option value="">—</option><option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.fullName}"></option></select>
-          </div>
-          <div class="field"><label>Doctor</label>
-            <select name="doctorId"><option value="">—</option><option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName}"></option></select>
-          </div>
-          <div class="field"><label>Date</label><input name="appointmentDate" type="date"/></div>
-          <div class="field"><label>Time</label><input name="appointmentTime" type="time"/></div>
-          <button class="btn btn-primary" type="submit">Book</button>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <section class="sheet">
+        <form class="toolbar" method="get" th:action="@{/app/appointments}" role="search">
+          <nav class="seg" aria-label="Which days">
+            <a th:href="@{/app/appointments(when='today', q=${q}, status=${status})}" th:classappend="${when == 'today'} ? 'on'" th:attr="aria-current=${when == 'today'} ? 'page'">Today</a>
+            <a th:href="@{/app/appointments(when='upcoming', q=${q}, status=${status})}" th:classappend="${when == 'upcoming'} ? 'on'" th:attr="aria-current=${when == 'upcoming'} ? 'page'">Upcoming</a>
+            <a th:href="@{/app/appointments(when='past', q=${q}, status=${status})}" th:classappend="${when == 'past'} ? 'on'" th:attr="aria-current=${when == 'past'} ? 'page'">Past</a>
+            <a th:href="@{/app/appointments(when='all', q=${q}, status=${status})}" th:classappend="${when == 'all'} ? 'on'" th:attr="aria-current=${when == 'all'} ? 'page'">All</a>
+          </nav>
+          <input type="hidden" name="when" th:value="${when}"/>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Search patient, doctor or reason" aria-label="Search patient, doctor or reason"/>
+          </label>
+          <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            <option value="SCHEDULED" th:selected="${status == 'SCHEDULED'}">Scheduled</option>
+            <option value="CHECKED_IN" th:selected="${status == 'CHECKED_IN'}">Checked in</option>
+            <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Completed</option>
+            <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Cancelled</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
         </form>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Schedule</h2></div>
-      <div class="panel-body">
-        <table>
-          <thead><tr><th>When</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr th:each="a : ${appointments}">
-              <td th:text="${a.appointmentDate + ' ' + a.appointmentTime}">When</td>
-              <td th:text="${a.patient != null ? a.patient.fullName : '—'}">Patient</td>
-              <td th:text="${a.doctor != null ? a.doctor.fullName : '—'}">Doctor</td>
-              <td th:text="${a.reason}">Reason</td>
-              <td>
-                <form th:action="@{/app/appointments/status}" method="post">
-                  <input type="hidden" name="id" th:value="${a.id}"/>
-                  <select name="status" onchange="this.form.submit()">
-                    <option value="SCHEDULED" th:selected="${a.status=='SCHEDULED'}">Scheduled</option>
-                    <option value="CHECKED_IN" th:selected="${a.status=='CHECKED_IN'}">Check In</option>
-                    <option value="COMPLETED" th:selected="${a.status=='COMPLETED'}">Completed</option>
-                    <option value="CANCELLED" th:selected="${a.status=='CANCELLED'}">Cancelled</option>
-                  </select>
-                </form>
-              </td>
-              <td>
-                <form th:action="@{/app/appointments/delete}" method="post">
-                  <input type="hidden" name="id" th:value="${a.id}"/>
-                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(appointments)}">No appointments yet.</p>
-      </div>
-    </section>
-  </main>
+        <div class="sheet-body">
+          <table th:unless="${rows.empty}">
+            <thead><tr><th>When</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${rows.content}">
+                <td>
+                  <div class="who">
+                    <strong th:text="${a.appointmentTime}">09:30</strong>
+                    <small th:text="${a.appointmentDate == today ? 'Today' : #temporals.format(a.appointmentDate, 'EEE d MMM yyyy')}">Today</small>
+                  </div>
+                </td>
+                <td>
+                  <a th:if="${a.patient != null}" class="who" th:href="@{/app/patients/{id}(id=${a.patient.id})}"><span th:text="${a.patient.fullName}" style="font-weight:700">Name</span></a>
+                  <span th:if="${a.patient == null}">-</span>
+                </td>
+                <td th:text="${a.doctor != null ? a.doctor.fullName : '-'}">Doctor</td>
+                <td th:text="${a.reason}">Reason</td>
+                <td>
+                  <form th:action="@{/app/appointments/status}" method="post">
+                    <input type="hidden" name="id" th:value="${a.id}"/><input type="hidden" name="returnTo"/>
+                    <select name="status" class="status-select" th:classappend="'s-' + ${#strings.toLowerCase(a.status)}" onchange="this.form.submit()"
+                            th:aria-label="${'Status for ' + (a.patient != null ? a.patient.fullName : 'this visit')}">
+                      <option value="SCHEDULED" th:selected="${a.status=='SCHEDULED'}">Scheduled</option>
+                      <option value="CHECKED_IN" th:selected="${a.status=='CHECKED_IN'}">Checked in</option>
+                      <option value="COMPLETED" th:selected="${a.status=='COMPLETED'}">Completed</option>
+                      <option value="CANCELLED" th:selected="${a.status=='CANCELLED'}">Cancelled</option>
+                    </select>
+                  </form>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="icon-btn" data-open="dlgAppt" aria-label="Edit appointment" title="Edit appointment"
+                            th:data-f-id="${a.id}" th:data-f-reason="${a.reason}" th:data-f-patient-id="${a.patient != null ? a.patient.id : ''}"
+                            th:data-f-doctor-id="${a.doctor != null ? a.doctor.id : ''}" th:data-f-appointment-date="${a.appointmentDate}"
+                            th:data-f-appointment-time="${a.appointmentTime}" th:data-f-status="${a.status}">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </button>
+                    <form th:action="@{/app/appointments/delete}" method="post" data-confirm="Remove this appointment?"
+                          data-confirm-text="To keep a record, set it to Cancelled instead.">
+                      <input type="hidden" name="id" th:value="${a.id}"/><input type="hidden" name="returnTo"/>
+                      <button class="icon-btn danger" type="submit" aria-label="Remove appointment" title="Remove appointment">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" th:if="${rows.empty}">
+            <strong th:text="${when == 'today' ? 'No visits booked for today' : 'No appointments here'}">No visits today</strong>
+            <span>Use Book appointment, or look at another day.</span>
+          </div>
+        </div>
+        <div th:replace="~{fragments :: pager}"></div>
+      </section>
+    </main>
   </div>
 </div>
+
+<dialog class="dlg" id="dlgAppt" aria-labelledby="dlgApptTitle">
+  <form method="post" th:action="@{/app/appointments}" th:data-create="@{/app/appointments}" th:data-update="@{/app/appointments/update}">
+    <div class="dlg-head"><h2 id="dlgApptTitle" data-dlg-title data-add="Book appointment" data-edit="Edit appointment">Book appointment</h2></div>
+    <div class="dlg-body">
+      <input type="hidden" name="id"/><input type="hidden" name="returnTo"/>
+      <div class="field wide"><label for="aPatient">Patient</label>
+        <select id="aPatient" name="patientId" required>
+          <option value="">Choose a patient</option>
+          <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.fullName + (p.status == 'INACTIVE' ? ' (inactive)' : '')}"></option>
+        </select>
+        <p class="hint" th:if="${#lists.isEmpty(patients)}">No patients yet. Add one on the Patients page first.</p>
+      </div>
+      <div class="field wide"><label for="aDoctor">Doctor</label>
+        <select id="aDoctor" name="doctorId">
+          <option value="">Any doctor</option>
+          <option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName + (d.status == 'ON_LEAVE' ? ' (on leave)' : ' · ' + d.specialty)}"></option>
+        </select>
+      </div>
+      <div class="field wide"><label for="aReason">Reason</label><input id="aReason" name="reason" required maxlength="160" placeholder="Semakan susulan"/></div>
+      <div class="field"><label for="aDate">Date</label><input id="aDate" name="appointmentDate" type="date" required th:value="${today}"/></div>
+      <div class="field"><label for="aTime">Time</label><input id="aTime" name="appointmentTime" type="time" required value="09:00" step="300"/></div>
+      <div class="field"><label for="aStatus">Status</label>
+        <select id="aStatus" name="status">
+          <option value="SCHEDULED">Scheduled</option><option value="CHECKED_IN">Checked in</option>
+          <option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option>
+        </select></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-dlg-submit data-add="Book">Book</button>
+    </div>
+  </form>
+</dialog>
+<script th:replace="~{fragments :: app-scripts}"></script>
+<script th:if="${selectedPatientId != null}">document.getElementById('bookBtn').click();</script>
 </body>
 </html>

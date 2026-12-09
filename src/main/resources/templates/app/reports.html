@@ -8,44 +8,84 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Reports</h1>
-        <p>A soft snapshot of clinic activity.</p>
+      <div class="app-top">
+        <div>
+          <h1>Reports</h1>
+          <p>Money collected, visits and how the clinic's rooms and stock are doing.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">Print this page</button>
+        </div>
       </div>
-    </div>
-    <div class="stat-row">
-      <div class="stat"><div class="label">Patients</div><div class="value" th:text="${patientCount}">0</div></div>
-      <div class="stat"><div class="label">Doctors</div><div class="value" th:text="${doctorCount}">0</div></div>
-      <div class="stat"><div class="label">Active Rx</div><div class="value" th:text="${activePrescriptions}">0</div></div>
-      <div class="stat"><div class="label">Supplies</div><div class="value" th:text="${supplyCount}">0</div></div>
-    </div>
-    <div class="grid-2">
-      <section class="panel">
-        <div class="panel-head"><h2>Visits</h2></div>
-        <div class="panel-body">
-          <table>
-            <tr><td>Today</td><td th:text="${todayAppointments}">0</td></tr>
-            <tr><td>Scheduled</td><td th:text="${scheduledCount}">0</td></tr>
-            <tr><td>Checked in</td><td th:text="${checkedInCount}">0</td></tr>
-            <tr><td>Completed</td><td th:text="${completedCount}">0</td></tr>
-          </table>
+
+      <div class="tiles">
+        <div class="tile">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Collected</span><span class="tile-value" th:text="${'RM ' + #numbers.formatDecimal(paidTotal, 1, 'COMMA', 2, 'POINT')}">RM 80</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + paidPercent + '%'}"></i></div><span class="tile-sub" th:text="${paidPercent + '% of all bills'}"></span></div>
         </div>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>Operations</h2></div>
-        <div class="panel-body">
-          <table>
-            <tr><td>Available rooms</td><td th:text="${availableRooms}">0</td></tr>
-            <tr><td>Occupied rooms</td><td th:text="${occupiedRooms}">0</td></tr>
-            <tr><td>Paid billing</td><td th:text="'RM ' + ${paidTotal}">RM 0</td></tr>
-            <tr><td>Outstanding</td><td th:text="'RM ' + ${outstandingTotal}">RM 0</td></tr>
-          </table>
+        <div class="tile amber">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4.5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="tile-label">Still owed</span><span class="tile-value" th:text="${'RM ' + #numbers.formatDecimal(outstandingTotal, 1, 'COMMA', 2, 'POINT')}">RM 195</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (100 - paidPercent) + '%'}"></i></div><span class="tile-sub" th:text="${overdueCount + (overdueCount == 1 ? ' bill' : ' bills') + ' overdue'}"></span></div>
         </div>
-      </section>
-    </div>
-  </main>
+        <div class="tile sky">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Patients</span><span class="tile-value" th:text="${patientCount}">4</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (patientCount == 0 ? 0 : activePatients * 100 / patientCount) + '%'}"></i></div><span class="tile-sub" th:text="${activePatients + ' active · ' + doctorCount + ' doctors'}"></span></div>
+        </div>
+        <div class="tile rose">
+          <span class="tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 8.5L12 4l7.5 4.5v7L12 20l-7.5-4.5v-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 8.5L12 13l7.5-4.5M12 13v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <span class="tile-label">Stock running low</span><span class="tile-value" th:text="${lowStockCount}">1</span>
+          <div class="tile-foot"><div class="meter"><i th:style="${'--w:' + (supplyCount == 0 ? 0 : lowStockCount * 100 / supplyCount) + '%'}"></i></div><span class="tile-sub" th:text="${'of ' + supplyCount + ' items · ' + activePrescriptions + ' active prescriptions'}"></span></div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <section class="sheet">
+          <div class="sheet-head"><h2>Collected per month</h2><span class="count">Paid bills, last 6 months</span></div>
+          <div class="chart" role="img" aria-label="Paid bill totals for the last six months">
+            <div class="col" th:each="m : ${revenueMonths}" th:classappend="${m.current} ? 'now'">
+              <span class="val" th:text="${'RM ' + #numbers.formatDecimal(m.amount, 1, 'COMMA', 0, 'POINT')}">RM 80</span>
+              <div class="bar-wrap"><div class="bar" th:style="${'--h:' + m.height + '%'}"></div></div>
+              <small th:text="${m.label}">Dec</small>
+            </div>
+          </div>
+        </section>
+        <section class="sheet">
+          <div class="sheet-head"><h2>Visits per day</h2><span class="count">Last 14 days</span></div>
+          <div class="chart" role="img" aria-label="Number of visits per day for the last fourteen days">
+            <div class="col" th:each="d : ${visitsFortnight}" th:classappend="${d.today} ? 'now'">
+              <span class="val" th:text="${d.count}">2</span>
+              <div class="bar-wrap"><div class="bar" th:style="${'--h:' + d.height + '%'}"></div></div>
+              <small th:text="${d.today ? 'Today' : #temporals.format(d.date, 'd/M')}">9/12</small>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="charts">
+        <section class="sheet" th:with="allVisits=${scheduledCount + checkedInCount + completedCount + cancelledCount}">
+          <div class="sheet-head"><h2>All visits by status</h2><span class="count" th:text="${allVisits + ' in total'}"></span></div>
+          <div class="split">
+            <div class="split-row" style="--c:#7a5a10;--bg:#fbf4de"><span>Scheduled</span><div class="meter"><i th:style="${'--w:' + (allVisits == 0 ? 0 : scheduledCount * 100 / allVisits) + '%'}"></i></div><b th:text="${scheduledCount}">2</b></div>
+            <div class="split-row" style="--c:var(--tone-sky);--bg:var(--tone-sky-bg)"><span>Checked in</span><div class="meter"><i th:style="${'--w:' + (allVisits == 0 ? 0 : checkedInCount * 100 / allVisits) + '%'}"></i></div><b th:text="${checkedInCount}">1</b></div>
+            <div class="split-row" style="--c:var(--tone-green);--bg:var(--tone-green-bg)"><span>Completed</span><div class="meter"><i th:style="${'--w:' + (allVisits == 0 ? 0 : completedCount * 100 / allVisits) + '%'}"></i></div><b th:text="${completedCount}">1</b></div>
+            <div class="split-row" style="--c:var(--tone-rose);--bg:var(--tone-rose-bg)"><span>Cancelled</span><div class="meter"><i th:style="${'--w:' + (allVisits == 0 ? 0 : cancelledCount * 100 / allVisits) + '%'}"></i></div><b th:text="${cancelledCount}">0</b></div>
+          </div>
+        </section>
+        <section class="sheet">
+          <div class="sheet-head"><h2>Rooms</h2><span class="count" th:text="${roomCount + ' rooms'}"></span></div>
+          <div class="split">
+            <div class="split-row" style="--c:var(--tone-green);--bg:var(--tone-green-bg)"><span>Available</span><div class="meter"><i th:style="${'--w:' + (roomCount == 0 ? 0 : availableRooms * 100 / roomCount) + '%'}"></i></div><b th:text="${availableRooms}">3</b></div>
+            <div class="split-row" style="--c:var(--tone-rose);--bg:var(--tone-rose-bg)"><span>Occupied</span><div class="meter"><i th:style="${'--w:' + (roomCount == 0 ? 0 : occupiedRooms * 100 / roomCount) + '%'}"></i></div><b th:text="${occupiedRooms}">1</b></div>
+            <div class="split-row" style="--c:var(--tone-amber);--bg:var(--tone-amber-bg)"><span>Maintenance</span><div class="meter"><i th:style="${'--w:' + (roomCount == 0 ? 0 : maintenanceRooms * 100 / roomCount) + '%'}"></i></div><b th:text="${maintenanceRooms}">0</b></div>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
 </div>
+<script th:replace="~{fragments :: app-scripts}"></script>
 </body>
 </html>

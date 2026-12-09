@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
   <link rel="stylesheet" th:href="@{/css/haven.css}"/>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -83,6 +85,7 @@
       <span class="rail-ico" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 8.5L12 4l7.5 4.5v7L12 20l-7.5-4.5v-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 8.5L12 13l7.5-4.5M12 13v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
       </span>
+      <span class="rail-alert" th:if="${navLowStock != null and navLowStock > 0}" th:text="${navLowStock}" th:title="${navLowStock + (navLowStock == 1 ? ' item' : ' items') + ' low on stock'}">2</span>
     </a>
     <a th:href="@{/app/reports}" title="Reports" th:classappend="${page == 'reports'} ? ' active'">
       <span class="rail-ico" aria-hidden="true">
@@ -146,6 +149,8 @@
     <a th:href="@{/app/patients}" th:classappend="${page == 'patients'} ? ' active'">Patients</a>
     <a th:href="@{/app/appointments}" th:classappend="${page == 'appointments'} ? ' active'">Appointments</a>
     <a th:href="@{/app/billing}" th:classappend="${page == 'billing'} ? ' active'">Billing</a>
+    <a th:href="@{/app/doctors}" th:classappend="${page == 'doctors'} ? ' active'">Doctors</a>
+    <a th:href="@{/app/inventory}" th:classappend="${page == 'inventory'} ? ' active'">Inventory</a>
     <a th:href="@{/app/reports}" th:classappend="${page == 'reports'} ? ' active'">Reports</a>
   </nav>
   <div class="top-actions">
@@ -154,5 +159,84 @@
     </a>
   </div>
 </header>
+
+<!-- Success and error messages after a form is sent -->
+<div th:fragment="flash" class="flash-stack">
+  <div th:if="${message}" class="alert alert-ok" role="status" th:text="${message}">Saved</div>
+  <div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}">Something went wrong</div>
+</div>
+
+<!-- Pager: "Showing 1-10 of 40" plus page links that keep the search and filter -->
+<div th:fragment="pager" class="pager" th:if="${rows != null}">
+  <span class="pager-info" th:text="${rows.totalElements == 0 ? 'No records' : 'Showing ' + (rows.number * rows.size + 1) + '-' + (rows.number * rows.size + rows.numberOfElements) + ' of ' + rows.totalElements}">Showing 1-10 of 40</span>
+  <nav class="pager-links" th:if="${rows.totalPages > 1}" aria-label="Pages">
+    <a th:if="${rows.hasPrevious()}" th:href="${pagerBase + 'page=' + (rows.number - 1)}" aria-label="Previous page">Prev</a>
+    <span th:unless="${rows.hasPrevious()}" class="is-off" aria-hidden="true">Prev</span>
+    <th:block th:each="i : ${#numbers.sequence(0, rows.totalPages - 1)}">
+      <a th:if="${i != rows.number and (i == 0 or i == rows.totalPages - 1 or (i >= rows.number - 2 and i <= rows.number + 2))}"
+         th:href="${pagerBase + 'page=' + i}" th:text="${i + 1}">1</a>
+      <span th:if="${i == rows.number}" class="is-current" aria-current="page" th:text="${i + 1}">1</span>
+      <span th:if="${i != 0 and i != rows.totalPages - 1 and (i == rows.number - 3 or i == rows.number + 3)}" class="is-gap" aria-hidden="true">...</span>
+    </th:block>
+    <a th:if="${rows.hasNext()}" th:href="${pagerBase + 'page=' + (rows.number + 1)}" aria-label="Next page">Next</a>
+    <span th:unless="${rows.hasNext()}" class="is-off" aria-hidden="true">Next</span>
+  </nav>
+</div>
+
+<!-- Shared behaviour: add/edit dialogs, delete confirmation, return-to-list -->
+<script th:fragment="app-scripts">
+  (function () {
+    var here = location.pathname + location.search;
+    document.querySelectorAll('input[name="returnTo"]').forEach(function (i) { i.value = here; });
+
+    // A button with data-open="dialogId" opens that dialog. data-f-* values fill the form;
+    // a data-f-id means "edit", no id means "add".
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-open]');
+      if (b) {
+        var dlg = document.getElementById(b.dataset.open);
+        var form = dlg.querySelector('form');
+        form.reset();
+        var editing = false;
+        Object.keys(b.dataset).forEach(function (k) {
+          if (k.length < 2 || k.charAt(0) !== 'f' || k.charAt(1) !== k.charAt(1).toUpperCase()) return;
+          var name = k.charAt(1).toLowerCase() + k.slice(2);
+          var el = form.elements[name];
+          if (el) el.value = b.dataset[k];
+          if (name === 'id' && b.dataset[k]) editing = true;
+        });
+        if (!editing && form.elements.id) form.elements.id.value = '';
+        form.action = editing ? form.dataset.update : form.dataset.create;
+        var t = dlg.querySelector('[data-dlg-title]');
+        if (t) t.textContent = editing ? (t.dataset.edit || t.textContent) : (t.dataset.add || t.textContent);
+        var s = dlg.querySelector('[data-dlg-submit]');
+        if (s) s.textContent = editing ? 'Save changes' : (s.dataset.add || 'Add');
+        dlg.showModal();
+        var first = form.querySelector('input:not([type=hidden]), select, textarea');
+        if (first) first.focus();
+        return;
+      }
+      var c = e.target.closest('[data-close]');
+      if (c) c.closest('dialog').close();
+    });
+    document.querySelectorAll('dialog.dlg').forEach(function (d) {
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    });
+
+    // Forms marked data-confirm ask before removing anything.
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f.dataset.confirm || f.dataset.confirmed) return;
+      e.preventDefault();
+      function go() { f.dataset.confirmed = '1'; f.submit(); }
+      if (typeof Swal === 'undefined') { if (confirm(f.dataset.confirm)) go(); return; }
+      Swal.fire({
+        titleText: f.dataset.confirm, text: f.dataset.confirmText || 'This cannot be undone.', icon: 'warning',
+        showCancelButton: true, confirmButtonText: 'Remove', cancelButtonText: 'Keep it',
+        confirmButtonColor: '#b42318', cancelButtonColor: '#667085', reverseButtons: true, focusCancel: true
+      }).then(function (r) { if (r.isConfirmed) go(); });
+    });
+  })();
+</script>
 </body>
 </html>

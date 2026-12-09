@@ -19,7 +19,7 @@ This is the clinic workspace after login. The layout is built around a calm fore
 | Area | What it does |
 |------|----------------|
 | **Left icon rail** | Quick jump to Dashboard, Patients, Appointments, Doctors, Prescriptions, Billing, Rooms, Inventory, Reports, Profile, and Sign out |
-| **Top bar** | Teduh logo, main links (Dashboard, Patients, Appointments, Billing, Reports), and the signed-in user avatar |
+| **Top bar** | Teduh logo, main links (Dashboard, Patients, Appointments, Billing, Doctors, Inventory, Reports), and the signed-in user avatar |
 | **Welcome header** | Greets the doctor and names the clinic. **Book appointment** is the primary action |
 | **Today’s appointments card** | Large green card with today’s visit count and shortcuts to the schedule and patient list |
 | **Care pulse** | Bar chart of **Scheduled**, **Checked in**, and **Completed** visits |
@@ -60,37 +60,37 @@ Anyone can open the marketing site first.
 
 ### 2. Clinic workspace (after login or demo)
 
-Every clinic gets its own data. Modules:
+Every clinic gets its own data. Every list is paged (10 per page) with search and filters, every record can be edited, and removing anything asks first.
 
 #### Dashboard
-Today’s snapshot: visit count, patient total, free rooms, outstanding money, recent appointments, recent patients, and care pulse (Scheduled / Check In / Completed).
+Today's queue with one-tap **Check in** and **Complete**, visits this week, rooms right now, items running low, newest patients and latest bills.
 
 #### Patients
-People under care. Add name, age, gender, phone, blood type, and allergies. View status and remove records when needed.
+People under care: name, age, gender, phone, blood type and allergies. Open a name for the patient page: facts, money still owed, past visits, prescriptions and bills, with buttons to book a visit, write a prescription or create a bill. A patient with records is kept (set them to Inactive instead).
 
 #### Appointments
-Daily visit board. Book a reason, patient, doctor, date, and time. Move status through **Scheduled → Check In → Completed**, or **Cancelled**.
+Today / Upcoming / Past / All tabs. Status moves through **Scheduled, Checked in, Completed** or **Cancelled** straight from the list. A doctor can't be double-booked at the same date and time, and completing a visit updates the patient's last visit.
 
 #### Doctors
-Care team roster. Add specialty, phone, and email. Mark **Active** or **On Leave**.
+Care team roster with specialty, phone and email. Mark **Active** or **On Leave**.
 
 #### Prescriptions
-Medication records linked to a patient and doctor: drug name, dosage, and instructions.
+Medication linked to a patient and doctor, with a printable prescription slip.
 
 #### Billing
-Patient invoices with auto numbers (`BILL-0001`, …). Status: **Pending**, **Paid**, **Overdue**. Dashboard and reports show paid vs outstanding totals.
+Bills numbered for you (`BILL-0001`, ...); numbers never repeat, even after a delete. Status **Pending**, **Paid** or **Overdue** from the list, and a printable bill.
 
 #### Rooms
-Facility board for Consultation, Ward, ICU, and Lab rooms. Track capacity and **Available / Occupied / Maintenance**.
+Consultation, Ward, ICU and Lab rooms with capacity and **Available / Occupied / Maintenance**, filterable by type and status.
 
 #### Inventory
-Clinic stock (PPE, Pharmacy, First Aid, Lab, Other). Quantity plus reorder level, with a low-stock warning when you drop to/below the reorder point.
+Stock with a reorder level. Restock or record use from the list (stock never goes below zero); low items show in the sidebar badge and on the dashboard.
 
 #### Reports
-Simple operations snapshot: counts for patients, doctors, prescriptions, supplies, visits by status, room occupancy, and billing totals.
+Money collected per month (6 months), visits per day (14 days), visits by status and room use. Printable.
 
 #### Profile
-Open from the avatar (not a main menu item). Edit your name and clinic name, then sign out with a confirmation dialog.
+Open from the avatar. Edit your name and clinic name, change your password (needs the current one, at least 8 characters; the shared demo keeps its password), then sign out with a confirmation dialog.
 
 ---
 
@@ -129,7 +129,7 @@ Demo data is a Malaysian clinic (**Klinik Teduh Kajang**) with Malay, Chinese Ma
 | Framework | Spring Boot 3.3 |
 | Security | Spring Security (form login + session) |
 | UI | Thymeleaf templates + custom CSS (`haven.css`, `landing.css`) |
-| Database | H2 file database (`./data/haven`) |
+| Database | H2 file database (`./data/haven`). The web H2 console is switched off because it gives full database access |
 | ORM | Spring Data JPA / Hibernate |
 | Build | Maven |
 
@@ -169,7 +169,6 @@ The app listens on **port 8088** (not 8080).
 | `/login` | Login |
 | `/register` | Register |
 | `/app` | Dashboard (after auth) |
-| `/h2-console` | H2 database console (development) |
 
 ---
 

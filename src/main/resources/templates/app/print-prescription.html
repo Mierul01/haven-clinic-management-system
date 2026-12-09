@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Prescription · Teduh')}"></head>
+<body class="slip-page">
+<main>
+  <div class="slip-tools">
+    <a class="btn btn-ghost btn-sm" th:href="@{/app/prescriptions}">Back to prescriptions</a>
+    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print</button>
+  </div>
+  <article class="slip">
+    <header class="slip-head">
+      <div>
+        <h1 th:text="${#strings.isEmpty(currentUser.companyName) ? 'Clinic' : currentUser.companyName}">Klinik Teduh Kajang</h1>
+        <p>Prescription / Preskripsi</p>
+      </div>
+      <div class="slip-no">
+        <strong th:text="${'RX-' + #numbers.formatInteger(rx.id, 4)}">RX-0001</strong>
+        <span th:text="${rx.prescribedDate != null ? #temporals.format(rx.prescribedDate, 'd MMMM yyyy') : ''}">9 December 2026</span>
+      </div>
+    </header>
+    <div class="slip-meta">
+      <div><span>Patient</span><strong th:text="${rx.patient != null ? rx.patient.fullName : '-'}">Siti</strong></div>
+      <div><span>Age</span><strong th:text="${rx.patient != null and rx.patient.age != null ? rx.patient.age + ' years' : '-'}">34</strong></div>
+      <div><span>Allergies</span><strong th:text="${rx.patient != null and rx.patient.allergies != null ? rx.patient.allergies : 'None recorded'}">None</strong></div>
+      <div><span>Doctor</span><strong th:text="${rx.doctor != null ? rx.doctor.fullName : '-'}">Dr</strong></div>
+    </div>
+    <div class="rx-box">
+      <h2><th:block th:text="${rx.medication}">Amoxicillin</th:block> <th:block th:if="${rx.dosage != null}" th:text="${rx.dosage}">500mg</th:block></h2>
+      <p th:text="${rx.instructions} ?: 'Take as directed by the doctor.'">3 kali sehari selepas makan</p>
+    </div>
+    <footer class="slip-foot">
+      <span>Doctor's signature: ______________________</span>
+      <span>Printed from Teduh</span>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

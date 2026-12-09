@@ -8,53 +8,101 @@
   <div class="app-column">
     <div th:replace="~{fragments :: topbar}"></div>
     <main class="app-main">
-    <div class="app-top">
-      <div>
-        <h1>Patients</h1>
-        <p>People under your clinic’s care.</p>
+      <div class="app-top">
+        <div>
+          <h1>Patients</h1>
+          <p>People under your clinic's care. Open a name to see visits, prescriptions and bills.</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-open="dlgPatient">New patient</button>
+        </div>
       </div>
-    </div>
-    <div th:if="${message}" class="alert alert-ok" th:text="${message}"></div>
-    <section class="panel" style="margin-bottom:1rem">
-      <div class="panel-head"><h2>Add patient</h2></div>
-      <div class="panel-body">
-        <form class="form-inline" th:action="@{/app/patients}" method="post">
-          <div class="field"><label>Full name</label><input name="fullName" required/></div>
-          <div class="field"><label>Age</label><input name="age" type="number" min="0"/></div>
-          <div class="field"><label>Gender</label><select name="gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
-          <div class="field"><label>Phone</label><input name="phone"/></div>
-          <div class="field"><label>Blood type</label><select name="bloodType"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
-          <div class="field"><label>Allergies</label><input name="allergies" placeholder="Tiada direkodkan"/></div>
-          <button class="btn btn-primary" type="submit">Add</button>
+      <div th:replace="~{fragments :: flash}"></div>
+
+      <section class="sheet">
+        <form class="toolbar" method="get" th:action="@{/app/patients}" role="search">
+          <label class="search">
+            <span class="sr-only">Search patients</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Search name or phone" aria-label="Search name or phone"/>
+          </label>
+          <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+            <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Inactive</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+          <a class="btn btn-ghost btn-sm" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status)}" th:href="@{/app/patients}">Clear</a>
         </form>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Patient list</h2></div>
-      <div class="panel-body">
-        <table>
-          <thead><tr><th>Name</th><th>Age</th><th>Blood</th><th>Phone</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr th:each="p : ${patients}">
-              <td th:text="${p.fullName}">Name</td>
-              <td th:text="${p.age}">0</td>
-              <td th:text="${p.bloodType}">A+</td>
-              <td th:text="${p.phone}">Phone</td>
-              <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(p.status)}" th:text="${#strings.replace(p.status, '_', ' ')}">Active</span></td>
-              <td>
-                <form th:action="@{/app/patients/delete}" method="post">
-                  <input type="hidden" name="id" th:value="${p.id}"/>
-                  <button class="btn btn-danger btn-sm" type="submit">Remove</button>
-                </form>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="empty" th:if="${#lists.isEmpty(patients)}">No patients yet.</p>
-      </div>
-    </section>
-  </main>
+
+        <div class="sheet-body">
+          <table th:unless="${rows.empty}">
+            <thead><tr><th>Patient</th><th>Blood</th><th>Phone</th><th>Allergies</th><th>Last visit</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr th:each="p : ${rows.content}">
+                <td>
+                  <div class="who">
+                    <a th:href="@{/app/patients/{id}(id=${p.id})}" th:text="${p.fullName}">Name</a>
+                    <small th:text="${(p.age != null ? p.age + ' yrs' : 'Age not set') + (p.gender != null ? ' · ' + p.gender : '')}">34 yrs · Female</small>
+                  </div>
+                </td>
+                <td th:text="${p.bloodType} ?: '-'">A+</td>
+                <td th:text="${p.phone} ?: '-'">Phone</td>
+                <td th:text="${p.allergies} ?: 'None recorded'">None</td>
+                <td th:text="${p.lastVisit != null ? #temporals.format(p.lastVisit, 'd MMM yyyy') : 'No visit yet'}">-</td>
+                <td><span class="badge" th:classappend="' badge-' + ${#strings.toLowerCase(p.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(p.status))}">Active</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="icon-btn" data-open="dlgPatient" th:aria-label="${'Edit ' + p.fullName}" th:title="${'Edit ' + p.fullName}"
+                            th:data-f-id="${p.id}" th:data-f-full-name="${p.fullName}" th:data-f-age="${p.age}" th:data-f-gender="${p.gender}"
+                            th:data-f-phone="${p.phone}" th:data-f-blood-type="${p.bloodType}" th:data-f-allergies="${p.allergies}" th:data-f-status="${p.status}">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    </button>
+                    <form th:action="@{/app/patients/delete}" method="post" th:data-confirm="${'Remove ' + p.fullName + '?'}"
+                          data-confirm-text="Patients with visits, prescriptions or bills are kept. Set them to Inactive instead.">
+                      <input type="hidden" name="id" th:value="${p.id}"/><input type="hidden" name="returnTo"/>
+                      <button class="icon-btn danger" type="submit" th:aria-label="${'Remove ' + p.fullName}" th:title="${'Remove ' + p.fullName}">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" th:if="${rows.empty}">
+            <strong th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'No patients yet' : 'No patients match'}">No patients yet</strong>
+            <span th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'Add the first patient with New patient.' : 'Try another name or clear the filter.'}">Add the first patient.</span>
+          </div>
+        </div>
+        <div th:replace="~{fragments :: pager}"></div>
+      </section>
+    </main>
   </div>
 </div>
+
+<dialog class="dlg" id="dlgPatient" aria-labelledby="dlgPatientTitle">
+  <form method="post" th:action="@{/app/patients}" th:data-create="@{/app/patients}" th:data-update="@{/app/patients/update}">
+    <div class="dlg-head"><h2 id="dlgPatientTitle" data-dlg-title data-add="New patient" data-edit="Edit patient">New patient</h2></div>
+    <div class="dlg-body">
+      <input type="hidden" name="id"/><input type="hidden" name="returnTo"/>
+      <div class="field wide"><label for="pFullName">Full name</label><input id="pFullName" name="fullName" required maxlength="120" autocomplete="off"/></div>
+      <div class="field"><label for="pAge">Age</label><input id="pAge" name="age" type="number" min="0" max="130"/></div>
+      <div class="field"><label for="pGender">Gender</label>
+        <select id="pGender" name="gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+      <div class="field"><label for="pPhone">Phone</label><input id="pPhone" name="phone" type="tel" maxlength="30" placeholder="+60 12-345 6789"/></div>
+      <div class="field"><label for="pBlood">Blood type</label>
+        <select id="pBlood" name="bloodType"><option value="">Not known</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+      <div class="field wide"><label for="pAllergies">Allergies</label><input id="pAllergies" name="allergies" maxlength="200" placeholder="Leave empty if none"/></div>
+      <div class="field"><label for="pStatus">Status</label>
+        <select id="pStatus" name="status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-dlg-submit data-add="Add patient">Add patient</button>
+    </div>
+  </form>
+</dialog>
+<script th:replace="~{fragments :: app-scripts}"></script>
 </body>
 </html>
